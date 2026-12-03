@@ -35,6 +35,42 @@ macOS와 Linux에서는 Python 경로를 `./.venv/bin/python`으로 바꾸고 `c
 
 일반 글은 `StrOutputParser()`로, JSON은 `JsonOutputParser()`로 읽어요. JSON 경로에서는 원문 문법을 확인한 뒤 `items`의 각 항목에 `category`와 `name`이 들어 있는지 검사합니다. 모델이 허용된 분류 값을 벗어나면 해당 노드에서 멈춥니다.
 
+## 코드 읽는 순서
+
+먼저 화면에서 `ask`를 호출하는 줄과 두 조건부 엣지를 찾으세요. 그다음 노드가 State(공유 데이터)에 어떤 값을 넣는지 보고, 화면이 그 값을 어떻게 쓰는지 확인하세요.
+
+| 파일 | 줄 | 역할 |
+| --- | --- | --- |
+| `app.py` | [9–18행](https://github.com/DevYeop/ai15-student-demos/blob/de0887b052e1f5d82c4665beb82ff20f7039c225/demos/week-01-thursday-langgraph/app.py#L9-L18) | **답변 받기**를 누르면 `ask(question)`을 호출하고 결과를 `st.session_state.result`에 저장합니다. |
+| `graph.py` | [175–183행](https://github.com/DevYeop/ai15-student-demos/blob/de0887b052e1f5d82c4665beb82ff20f7039c225/demos/week-01-thursday-langgraph/graph.py#L175-L183) | `ask`가 질문 양쪽의 공백을 지우고 `question`을 첫 State에 담아 그래프를 실행합니다. |
+| `graph.py` | [160–172행](https://github.com/DevYeop/ai15-student-demos/blob/de0887b052e1f5d82c4665beb82ff20f7039c225/demos/week-01-thursday-langgraph/graph.py#L160-L172) | `START`에서 `classify`로 갑니다. 두 `add_conditional_edges`가 각각 `topic`과 `format`을 읽고 해당 라벨에 연결된 노드를 고릅니다. |
+| `graph.py` | [83–109행](https://github.com/DevYeop/ai15-student-demos/blob/de0887b052e1f5d82c4665beb82ff20f7039c225/demos/week-01-thursday-langgraph/graph.py#L83-L109) | `classify`는 `topic`에 `general` 또는 `coding`을 넣습니다. `general`일 때만 `decide_format`이 `format`에 `text` 또는 `json`을 넣습니다. 두 노드는 `StrOutputParser`로 모델의 라벨을 읽습니다. |
+| `graph.py` | [111–135행](https://github.com/DevYeop/ai15-student-demos/blob/de0887b052e1f5d82c4665beb82ff20f7039c225/demos/week-01-thursday-langgraph/graph.py#L111-L135) | `answer_text`와 `answer_code`는 `StrOutputParser`로 읽은 문자열을 `answer`에 넣습니다. `answer_json`은 JSON 원문 문법을 확인하고 `JsonOutputParser`로 읽은 뒤 `category`와 `name`을 검사해 `items`에 목록을 넣습니다. |
+| `graph.py` | [138–151행](https://github.com/DevYeop/ai15-student-demos/blob/de0887b052e1f5d82c4665beb82ff20f7039c225/demos/week-01-thursday-langgraph/graph.py#L138-L151), [186–189행](https://github.com/DevYeop/ai15-student-demos/blob/de0887b052e1f5d82c4665beb82ff20f7039c225/demos/week-01-thursday-langgraph/graph.py#L186-L189) | 노드에 들어갈 때마다 `steps`에 이름을 하나씩 기록합니다. `run_summary`는 그 앞뒤에 `START`와 `END`를 붙이고 `steps`의 길이를 모델 호출 횟수로 표시합니다. |
+| `app.py` | [22–39행](https://github.com/DevYeop/ai15-student-demos/blob/de0887b052e1f5d82c4665beb82ff20f7039c225/demos/week-01-thursday-langgraph/app.py#L22-L39) | 저장한 결과에서 실행 경로를 보여 줍니다. `items`가 있으면 분류 필터, 표, JSON을 표시하고 글·코드 응답은 `answer`를 Markdown으로 표시합니다. |
+| `graph.py` | [192–211행](https://github.com/DevYeop/ai15-student-demos/blob/de0887b052e1f5d82c4665beb82ff20f7039c225/demos/week-01-thursday-langgraph/graph.py#L192-L211) | 터미널에서 시작할 때는 `main`이 같은 `ask`를 호출합니다. 경로를 출력한 뒤 `items`가 있으면 JSON을, 글·코드 응답이면 `answer`를 출력합니다. |
+
+LLM은 `general`이나 `json` 같은 라벨을 고릅니다. LangGraph는 `add_conditional_edges`에 적힌 연결표에서 그 라벨을 찾아 다음 노드를 실행합니다. 아래 도식은 성공 경로를 보여 줍니다. 두 판단 노드에서 오류가 나면 엣지는 `stop`을 골라 `END`로 보냅니다.
+
+```mermaid
+flowchart TD
+    submit["app.py · 답변 받기"] --> ask["ask · question 입력"]
+    ask --> start(["START"])
+    start --> classify["classify · topic 저장"]
+    classify -->|general| format["decide_format · format 저장"]
+    classify -->|coding| code["answer_code · answer 저장"]
+    format -->|text| text["answer_text · answer 저장"]
+    format -->|json| json["answer_json · items 저장"]
+    code --> done(["END"])
+    text --> done
+    json --> done
+    done --> view["app.py · 실행 경로와 결과 표시"]
+```
+
+“저녁 메뉴 추천해 줘. 한식·중식·일식으로 골라 볼래.”를 보내고 `general → json`을 따라가 보세요. 화면에 `classify → decide_format → answer_json`과 모델 호출 3회가 나옵니다. **분류로 골라 보기**에서 한식만 고르면 표만 바뀝니다. 앱은 세션에 저장한 `items`를 쓰므로 필터를 바꿀 때 추가 모델 호출은 0회입니다. **JSON 보기**에서는 처음 받은 전체 `items`를 확인할 수 있어요.
+
+이어서 “Python으로 CSV 읽는 코드를 보여줘.”를 보내세요. `coding`에서 바로 `answer_code`로 이어집니다. 화면에 `classify → answer_code`와 모델 호출 2회가 나오고, `answer`의 설명과 코드 블록이 표시됩니다.
+
 ## API 키 없이 테스트하기
 
 ```powershell
