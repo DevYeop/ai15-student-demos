@@ -43,6 +43,15 @@ macOS와 Linux에서는 Python 경로를 `./.venv/bin/python`으로 바꾸고 `c
 
 위의 설치를 마친 뒤 이 폴더에서 실행하세요. 04~09는 API를 호출합니다. 05, 07, 08을 실행하려면 `.env`의 `OPENAI_API_KEY=` 뒤에 OpenAI 키도 넣어야 합니다. 예전에 만든 `.env`에 이 줄이 없으면 새로 추가하세요. 설치를 예전에 마쳤다면 `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`를 한 번 더 실행하세요.
 
+#### LangGraph의 State · Node · Edge
+
+```mermaid
+flowchart LR
+    state["State<br/>함께 쓰는 값 상자<br/>question · answer · count"] --> node["Node<br/>값을 읽고<br/>바뀐 값만 돌려주는 함수"]
+    node -->|"Edge · 다음에 갈 길"| next["다음 노드"]
+    node -.->|"조건부 Edge"| alternate["다른 노드"]
+```
+
 #### 01 함수 노드 두 개 잇기 · 키 없음
 
 ```mermaid
@@ -76,9 +85,11 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    start(["START"]) --> a["node_a"] --> b["node_b · count + 1"]
-    b -.->|"retry: count 3 미만"| a
-    b -.->|"finish: count 3 이상"| done(["END"])
+    start(["START"]) --> a["node_a"] --> b["node_b · count + 1"] --> check{"count ≥ 3?"}
+    check -.->|"True"| done(["END"])
+    check -.->|"False"| a
+    linkStyle 3 stroke:#2e9b53,stroke-width:2.5px
+    linkStyle 4 stroke:#c77327,stroke-width:2.5px
 ```
 
 [`03_count_loop.py`](examples/03_count_loop.py)는 01의 그래프에서 마지막 엣지만 조건부 엣지로 바꿉니다. `count`가 3보다 작으면 `node_a`로 돌아갑니다. `node_a`가 실행 횟수를 출력하므로 세 번 도는 모습이 터미널에 보입니다.
@@ -89,12 +100,26 @@ flowchart LR
 
 #### LangGraph와 LangChain은 무엇이 다른가
 
-둘 다 "흐름을 잇는다"는 느낌이라 처음에는 비슷해 보입니다. 하지만 맡는 일이 다릅니다.
+```mermaid
+flowchart TB
+    subgraph chainFlow ["LangChain · LCEL Pipeline"]
+        direction LR
+        input["Input · 사용자 입력"] --> prompt["Prompt · 템플릿"] --> model["Model · LLM 호출"] --> parser["Parser · 출력 변환"]
+    end
+    subgraph graphFlow ["LangGraph · 분기와 반복"]
+        direction LR
+        start(["START"]) --> generate["답변 생성"] --> evaluate["답변 검증"]
+        evaluate -.->|"검증 성공"| done(["END"])
+        evaluate -.->|"검증 실패"| generate
+    end
+    chainFlow ~~~ graphFlow
+    linkStyle 5 stroke:#2e9b53,stroke-width:2.5px
+    linkStyle 6 stroke:#c77327,stroke-width:2.5px
+    class model llm
+    classDef llm fill:#152c29,stroke:#6bb9a0,color:#ecf9f2,stroke-width:2px
+```
 
-- **LangChain**은 노드 하나 안에서 일하는 파이프라인입니다. `prompt | model | parser`처럼 부품을 한 줄로 이어 질문 틀을 채우고 모델을 부르고 글자만 꺼냅니다.
-- **LangGraph**는 흐름을 관리합니다. State를 들고 노드 사이를 이동하면서 노드를 어떤 순서로 지날지, 갈림길에서 어디로 갈지, 다시 돌아갈지를 정합니다.
-
-둘은 경쟁하지 않고 역할을 나눕니다. LangGraph 노드 안에 LangChain 체인을 넣습니다. 04에서 그래프 모양은 01과 같고 `node_a`의 몸통만 체인으로 바뀝니다.
+LangChain에서는 LCEL의 파이프 연산자 `|`로 부품을 잇습니다. 04에서는 `prompt | model | parser` 체인을 `node_a` 안에 넣습니다. 08에서는 LangGraph가 그림처럼 답변을 다시 만들지 정하고, 세 번 만들면 검증 결과와 관계없이 멈춥니다.
 
 #### 04 node_a 몸통을 Claude 체인으로 바꾸기 · Anthropic 키
 
@@ -164,9 +189,11 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    start(["START"]) --> generate["generate · 답 만들기, count + 1"] --> evaluate["evaluate · PASS 또는 개선사항"]
-    evaluate -.->|"retry: 개선사항 반영"| generate
-    evaluate -.->|"finish: PASS 또는 3회"| done(["END"])
+    start(["START"]) --> generate["generate · 답변 생성"] --> evaluate["evaluate · 답변 검증"]
+    evaluate -.->|"검증 성공 또는 3회"| done(["END"])
+    evaluate -.->|"검증 실패 · 3회 미만"| generate
+    linkStyle 2 stroke:#2e9b53,stroke-width:2.5px
+    linkStyle 3 stroke:#c77327,stroke-width:2.5px
 ```
 
 [`08_generate_evaluate_loop.py`](examples/08_generate_evaluate_loop.py)는 03의 반복을 LLM 두 번으로 바꿉니다. `generate`가 답을 만들고 `evaluate`가 검사합니다. 정확하고 예시 코드가 있으면 `PASS`만 쓰고 부족하면 개선사항을 씁니다. `router`는 통과했거나 세 번 만들었으면 끝내고 아니면 개선사항을 들고 `generate`로 돌아갑니다. 처음에는 한 문장으로 답하게 했으므로 보통 두 번째 답에서 통과합니다.
