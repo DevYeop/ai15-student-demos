@@ -24,5 +24,7 @@ builder.add_edge("node_b", END)
 
 # 4) 실행
 graph = builder.compile()
+
+# 🦁 설명포인트 : state 전달
 result = graph.invoke({"question": "안녕하세요", "answer": "", "count": 0})
 print(result)

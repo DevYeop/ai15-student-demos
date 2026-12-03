@@ -9,8 +9,8 @@ class State(TypedDict):
 # 2) 라우터: 질문에 "코드"가 있으면 coding, 없으면 general
 def router(state: State):
     if "코드" in state["question"]:
-        return "coding"
-    return "general"
+        return "coding_node" # 🦁 설명포인트
+    return "general_node" # 🦁 설명포인트
 
 # 3) 노드: 갈래마다 정해진 문장으로 답함
 def general(state: State):
@@ -21,9 +21,12 @@ def coding(state: State):
 
 # 4) 그래프 연결: START에서 라우터가 고른 노드 하나로 감
 builder = StateGraph(State)
+
 builder.add_node("general", general)
 builder.add_node("coding", coding)
-builder.add_conditional_edges(START, router, {"general": "general", "coding": "coding"})
+
+builder.add_conditional_edges(START, router, {"general_node": "general", "coding_node": "coding"})
+
 builder.add_edge("general", END)
 builder.add_edge("coding", END)
 

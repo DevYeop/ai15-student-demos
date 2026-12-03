@@ -161,6 +161,24 @@ def build_graph(model):
 
     # 두 분기에서 선택된 연결 하나만 따라가요. 분류에 실패하면 종료해요.
     graph.add_edge(START, "classify")
+    
+    def router(state):
+        if "error" in state:
+            return "stop"
+        else:
+            return state["topic"]
+
+    graph.add_conditional_edges(
+        "classify",
+        router,
+        {
+            "general": "decide_format",
+            "coding": "answer_code",
+            "stop": END
+        }
+    )
+    
+    # 아래 코드를 풀어 쓰면 위와 같다 🦁🦁
     graph.add_conditional_edges(
         "classify", lambda state: "stop" if "error" in state else state["topic"],
         {"general": "decide_format", "coding": "answer_code", "stop": END},

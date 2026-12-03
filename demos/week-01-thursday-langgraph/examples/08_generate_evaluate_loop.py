@@ -41,9 +41,12 @@ def router(state: State):
 builder = StateGraph(State)
 builder.add_node("generate", generate)
 builder.add_node("evaluate", evaluate)
+
 builder.add_edge(START, "generate")
 builder.add_edge("generate", "evaluate")
 builder.add_conditional_edges("evaluate", router, {"finish": END, "retry": "generate"})
+
+
 
 # 6) 실행
 graph = builder.compile()

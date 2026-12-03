@@ -24,8 +24,10 @@ def node_b(state: State):
 
 # 3) 그래프 연결: START → node_a → node_b → END
 builder = StateGraph(State)
+
 builder.add_node("node_a", node_a)
 builder.add_node("node_b", node_b)
+
 builder.add_edge(START, "node_a")
 builder.add_edge("node_a", "node_b")
 builder.add_edge("node_b", END)

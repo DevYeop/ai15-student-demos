@@ -18,13 +18,15 @@ def node_b(state: State):
 # 3) 라우터: count가 3 이상이면 finish, 아니면 retry
 def router(state: State):
     if state["count"] >= 3:
-        return "finish"
-    return "retry"
+        return "finish" # 🦁 설명포인트 : State의 현재상태에 따라 결과가 다르게 나옴
+    return "retry" # 🦁 설명포인트
 
 # 4) 그래프 연결: node_b 다음에 끝내거나 node_a로 되돌아감
 builder = StateGraph(State)
+
 builder.add_node("node_a", node_a)
 builder.add_node("node_b", node_b)
+
 builder.add_edge(START, "node_a")
 builder.add_edge("node_a", "node_b")
 builder.add_conditional_edges("node_b", router, {"finish": END, "retry": "node_a"})
