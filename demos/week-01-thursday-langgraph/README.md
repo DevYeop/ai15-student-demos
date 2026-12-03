@@ -39,28 +39,162 @@ macOS와 Linux에서는 Python 경로를 `./.venv/bin/python`으로 바꾸고 `c
 
 ### 작은 예제부터
 
-`graph.py`가 어렵게 느껴지면 `examples/`의 예제를 번호대로 읽고 실행해 보세요. 단계마다 무엇이 바뀌는지는 표에 적었습니다.
+`graph.py`가 어렵게 느껴지면 `examples/`의 예제를 01번부터 차례로 읽고 실행해 보세요. 각 파일은 바로 앞 파일에서 조금만 바뀝니다. 01~03은 평범한 함수만으로 LangGraph의 연결, 분기, 반복을 보여 주고 04부터는 노드 안에 LangChain 체인을 넣습니다. 그림의 실선은 항상 가는 길이고 점선은 라우터가 고르는 길입니다.
 
-| 순서 | 파일 | 이번에 바뀌는 것 | 필요한 키 |
-| --- | --- | --- | --- |
-| 01 Claude 한 노드 | [`01_claude_graph.py`](examples/01_claude_graph.py) | 노드 하나가 Claude에게 질문하고 답을 받습니다. | Anthropic |
-| 02 OpenAI 한 노드 | [`02_openai_graph.py`](examples/02_openai_graph.py) | 01에서 모델 관련 줄(import, 키 이름, 모델 생성)만 OpenAI로 바꿉니다. | OpenAI |
-| 03 if 분기 | [`03_branch_graph.py`](examples/03_branch_graph.py) | 질문에 “코드”가 있는지 `if`로 판단해 두 노드 중 하나로 갑니다. | 없음 |
-| 04 LLM이 판단하는 분기 | [`04_llm_router_graph.py`](examples/04_llm_router_graph.py) | 03의 `if` 판단을 Claude의 분류로 바꿉니다. | Anthropic |
-| 05 분기마다 다른 모델 파이프라인 | [`05_llm_router_chains.py`](examples/05_llm_router_chains.py) | 04의 답변 노드가 정해진 문장 대신 파이프라인을 실행합니다. `general`은 OpenAI, `coding`은 Claude가 답합니다. | 둘 다 |
-| `graph.py` 완성품 | [`graph.py`](graph.py) | 분기를 두 번 하고 JSON 답변과 오류 처리를 더합니다. 모델은 Claude를 씁니다. | Anthropic |
+위의 설치를 마친 뒤 이 폴더에서 실행하세요. 04~09는 API를 호출합니다. 05, 07, 08을 실행하려면 `.env`의 `OPENAI_API_KEY=` 뒤에 OpenAI 키도 넣어야 합니다. 예전에 만든 `.env`에 이 줄이 없으면 새로 추가하세요. 설치를 예전에 마쳤다면 `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`를 한 번 더 실행하세요.
 
-위의 설치를 마친 뒤 이 폴더에서 실행하세요.
+#### 01 함수 노드 두 개 잇기 · 키 없음
 
-```powershell
-.\.venv\Scripts\python.exe examples\01_claude_graph.py
-.\.venv\Scripts\python.exe examples\02_openai_graph.py
-.\.venv\Scripts\python.exe examples\03_branch_graph.py
-.\.venv\Scripts\python.exe examples\04_llm_router_graph.py
-.\.venv\Scripts\python.exe examples\05_llm_router_chains.py
+```mermaid
+flowchart LR
+    start(["START"]) --> a["node_a"] --> b["node_b"] --> done(["END"])
 ```
 
-02와 05는 `.env`의 `OPENAI_API_KEY=` 뒤에 본인 OpenAI 키도 넣어야 합니다. 예전에 만든 `.env`에 이 줄이 없으면 새로 추가하세요. 05는 OpenAI 키가 없어도 `coding` 질문에는 Claude가 답하고 `general` 질문에는 키를 넣으라는 안내가 나옵니다. 설치를 예전에 마쳤다면 `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`를 한 번 더 실행하세요.
+[`01_function_nodes.py`](examples/01_function_nodes.py)는 State(노드끼리 주고받는 값)를 정하고 평범한 함수 두 개를 순서대로 잇습니다. `node_a`가 `answer`를 채우고 `node_b`가 `count`를 1 올립니다.
+
+```powershell
+.\.venv\Scripts\python.exe examples\01_function_nodes.py
+```
+
+#### 02 if로 분기하기 · 키 없음
+
+```mermaid
+flowchart LR
+    start(["START"]) -.->|"coding: 질문에 '코드' 있음"| coding["coding"]
+    start -.->|"general: 없음"| general["general"]
+    coding --> done(["END"])
+    general --> done
+```
+
+[`02_if_branch.py`](examples/02_if_branch.py)에서는 `router` 함수가 질문에 "코드"가 있는지 `if`로 확인합니다. `add_conditional_edges`는 `router`가 돌려준 이름을 보고 두 노드 중 하나로만 보냅니다. 질문 두 개가 서로 다른 노드를 지납니다.
+
+```powershell
+.\.venv\Scripts\python.exe examples\02_if_branch.py
+```
+
+#### 03 count가 3이 될 때까지 반복하기 · 키 없음
+
+```mermaid
+flowchart LR
+    start(["START"]) --> a["node_a"] --> b["node_b · count + 1"]
+    b -.->|"retry: count 3 미만"| a
+    b -.->|"finish: count 3 이상"| done(["END"])
+```
+
+[`03_count_loop.py`](examples/03_count_loop.py)는 01의 그래프에서 마지막 엣지만 조건부 엣지로 바꿉니다. `count`가 3보다 작으면 `node_a`로 돌아갑니다. `node_a`가 실행 횟수를 출력하므로 세 번 도는 모습이 터미널에 보입니다.
+
+```powershell
+.\.venv\Scripts\python.exe examples\03_count_loop.py
+```
+
+#### LangGraph와 LangChain은 무엇이 다른가
+
+둘 다 "흐름을 잇는다"는 느낌이라 처음에는 비슷해 보입니다. 하지만 맡는 일이 다릅니다.
+
+- **LangChain**은 노드 하나 안에서 일하는 파이프라인입니다. `prompt | model | parser`처럼 부품을 한 줄로 이어 질문 틀을 채우고 모델을 부르고 글자만 꺼냅니다.
+- **LangGraph**는 흐름을 관리합니다. State를 들고 노드 사이를 이동하면서 노드를 어떤 순서로 지날지, 갈림길에서 어디로 갈지, 다시 돌아갈지를 정합니다.
+
+둘은 경쟁하지 않고 역할을 나눕니다. LangGraph 노드 안에 LangChain 체인을 넣습니다. 04에서 그래프 모양은 01과 같고 `node_a`의 몸통만 체인으로 바뀝니다.
+
+#### 04 node_a 몸통을 Claude 체인으로 바꾸기 · Anthropic 키
+
+```mermaid
+flowchart LR
+    subgraph a ["node_a · LangChain 체인"]
+        prompt["prompt"] --> model["ChatAnthropic"] --> parser["StrOutputParser"]
+    end
+    start(["START"]) --> a --> b["node_b"] --> done(["END"])
+```
+
+[`04_claude_chain_node.py`](examples/04_claude_chain_node.py)를 01과 비교해 보세요. import 몇 줄과 `load_dotenv()`가 늘었고 `node_a`의 몸통만 `prompt | ChatAnthropic(...) | StrOutputParser()` 체인을 부르는 세 줄로 바뀌었습니다. 연결 코드는 한 글자도 바뀌지 않았습니다.
+
+```powershell
+.\.venv\Scripts\python.exe examples\04_claude_chain_node.py
+```
+
+#### 05 같은 체인에서 모델만 OpenAI로 바꾸기 · OpenAI 키
+
+```mermaid
+flowchart LR
+    subgraph a ["node_a · LangChain 체인"]
+        prompt["prompt"] --> model["ChatOpenAI"] --> parser["StrOutputParser"]
+    end
+    start(["START"]) --> a --> b["node_b"] --> done(["END"])
+```
+
+[`05_openai_chain_node.py`](examples/05_openai_chain_node.py)는 04에서 import 한 줄과 모델 한 줄만 `ChatOpenAI(model="gpt-4.1-mini")`로 바꿉니다. 체인의 부품은 이렇게 하나씩 갈아끼울 수 있습니다.
+
+```powershell
+.\.venv\Scripts\python.exe examples\05_openai_chain_node.py
+```
+
+#### 06 if 대신 LLM이 분기를 판단하기 · Anthropic 키
+
+```mermaid
+flowchart LR
+    start(["START"]) -.->|"coding: Claude 판단"| coding["coding"]
+    start -.->|"general: Claude 판단"| general["general"]
+    coding --> done(["END"])
+    general --> done
+```
+
+[`06_llm_router.py`](examples/06_llm_router.py)는 02에서 `router` 몸통만 바꿉니다. `if` 대신 Claude가 질문을 읽고 `coding`이나 `general` 한 단어로 답합니다. "코드"라는 글자를 찾는 대신 질문의 뜻을 보고 고릅니다. 답변 노드는 02처럼 정해진 문장을 돌려줍니다.
+
+```powershell
+.\.venv\Scripts\python.exe examples\06_llm_router.py
+```
+
+#### 07 갈래마다 다른 모델로 답하기 · 두 키 모두
+
+```mermaid
+flowchart LR
+    start(["START"]) -.->|"coding: Claude 판단"| coding["coding · Claude 체인"]
+    start -.->|"general: Claude 판단"| general["general · OpenAI 체인"]
+    coding --> done(["END"])
+    general --> done
+```
+
+[`07_two_model_router.py`](examples/07_two_model_router.py)는 06에서 답변 노드 두 개만 체인으로 바꿉니다. `general`은 OpenAI가, `coding`은 Claude가 답합니다. 답 앞에는 어느 모델이 답했는지 표시합니다.
+
+```powershell
+.\.venv\Scripts\python.exe examples\07_two_model_router.py
+```
+
+#### 08 답을 만들고 검사해서 다시 만들기 · OpenAI 키
+
+```mermaid
+flowchart LR
+    start(["START"]) --> generate["generate · 답 만들기, count + 1"] --> evaluate["evaluate · PASS 또는 개선사항"]
+    evaluate -.->|"retry: 개선사항 반영"| generate
+    evaluate -.->|"finish: PASS 또는 3회"| done(["END"])
+```
+
+[`08_generate_evaluate_loop.py`](examples/08_generate_evaluate_loop.py)는 03의 반복을 LLM 두 번으로 바꿉니다. `generate`가 답을 만들고 `evaluate`가 검사합니다. 정확하고 예시 코드가 있으면 `PASS`만 쓰고 부족하면 개선사항을 씁니다. `router`는 통과했거나 세 번 만들었으면 끝내고 아니면 개선사항을 들고 `generate`로 돌아갑니다. 처음에는 한 문장으로 답하게 했으므로 보통 두 번째 답에서 통과합니다.
+
+```powershell
+.\.venv\Scripts\python.exe examples\08_generate_evaluate_loop.py
+```
+
+#### 09 SQLite에서 찾아보고 분기하기 · Anthropic 키
+
+```mermaid
+flowchart LR
+    start(["START"]) --> search["search · SQLite FAQ 검색"]
+    search -.->|"찾음"| withdb["answer_with_db · 찾은 내용으로 답"]
+    search -.->|"못 찾음"| llm["answer_llm · LLM이 그냥 답"]
+    withdb --> done(["END"])
+    llm --> done
+```
+
+[`09_sqlite_router.py`](examples/09_sqlite_router.py)는 메모리 DB(`sqlite3.connect(":memory:")`)에 수업 FAQ 세 줄을 넣습니다. `search` 노드가 질문으로 DB를 찾고 찾으면 그 내용을 프롬프트에 넣어 답합니다. 이것이 작은 RAG입니다. 못 찾으면 LLM이 그냥 답합니다. 다음 주 RAG에서는 이 DB 검색이 벡터 검색으로 바뀝니다.
+
+```powershell
+.\.venv\Scripts\python.exe examples\09_sqlite_router.py
+```
+
+#### 완성품 `graph.py`
+
+[`graph.py`](graph.py)는 06·07처럼 LLM이 판단하는 분기를 두 번 이어 붙이고, JSON 답변과 오류 처리를 더합니다. 모델은 Claude를 씁니다. 아래 **완성품 읽기**에서 줄 단위로 따라가 보세요.
 
 ### 완성품 읽기
 
