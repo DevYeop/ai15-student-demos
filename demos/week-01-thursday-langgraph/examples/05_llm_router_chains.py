@@ -37,7 +37,7 @@ def route(state: State):
     return state["topic"]
 
 
-# 2) 답변 노드: 갈래마다 자기 파이프라인(질문 틀 | 모델 | 글자 꺼내기)을 실행해요.
+# 3) 답변 노드: 갈래마다 자기 파이프라인(질문 틀 | 모델 | 글자 꺼내기)을 실행해요.
 prompt = ChatPromptTemplate.from_messages([("system", "짧고 쉽게 답해."), ("human", "{question}")])
 
 
@@ -53,7 +53,7 @@ def coding(state: State):
     return {"answer": "[coding 노드 · claude-haiku-4-5]\n" + chain.invoke(state)}
 
 
-# 3) 그래프 연결: 판단 결과에 맞는 노드 하나만 지나가요.
+# 4) 그래프 연결: 판단 결과에 맞는 노드 하나만 지나가요.
 graph = StateGraph(State)
 graph.add_node("classify", classify)
 graph.add_node("general", general)
@@ -64,7 +64,7 @@ graph.add_edge("general", END)
 graph.add_edge("coding", END)
 app = graph.compile()
 
-# 4) 실행: 질문 두 개를 넣고 어느 노드를 지났는지 확인해요.
+# 5) 실행: 질문 두 개를 넣고 어느 노드를 지났는지 확인해요.
 for question in ["Python으로 CSV 읽는 코드를 보여줘.", "가상환경은 왜 쓰나요?"]:
     result = app.invoke({"question": question})
     print(f"질문: {question}")
