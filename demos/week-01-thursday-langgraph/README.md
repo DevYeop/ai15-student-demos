@@ -2,24 +2,58 @@
 
 질문을 보내고 어떤 노드를 거쳤는지 확인해 보세요. 터미널과 Streamlit 화면에 경로와 모델 호출 횟수가 나옵니다.
 
-## 설치와 실행
+## 처음 받았다면
 
-이 폴더에서 Python 3.11로 실행하세요. PowerShell 명령입니다.
+저장소를 클론한 뒤 터미널에서 `demos/week-01-thursday-langgraph`로 이동하세요. `app.py`와 `requirements.txt`가 보이면 맞는 폴더입니다. Python 3.11로 이 폴더에 가상환경을 만들고 패키지를 설치하세요. 같은 폴더에 Python 3.11로 만든 `.venv`가 이미 있다면 패키지 설치부터 시작하세요.
+
+| 터미널 | 가상환경 만들기 | 패키지 설치 |
+| --- | --- | --- |
+| Windows PowerShell | `py -3.11 -m venv .venv` | `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` |
+| macOS | `python3.11 -m venv .venv` | `./.venv/bin/python -m pip install -r requirements.txt` |
+
+Windows에서 `py`를 찾을 수 없으면 `python --version`으로 버전을 확인하세요. 3.11이면 `python -m venv .venv`로 만들 수 있습니다. 09에서 쓰는 `sqlite3`는 Python에 들어 있어 따로 설치할 필요가 없습니다.
+
+Claude Code에서 “목요일 실습 환경 설정해 줘”라고 말하거나 `/setup-thursday-langgraph-env`를 실행하면 [환경 설정 스킬](.claude/skills/setup-thursday-langgraph-env/SKILL.md)이 설치와 확인을 도와줍니다.
+
+### 키 없이 설치 확인하기
+
+아래 세 예제는 API 키 없이 실행할 수 있어요. 설치할 때 쓴 `.venv` Python으로 실행하세요.
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-Copy-Item .env.example .env
+.\.venv\Scripts\python.exe examples/01_function_nodes.py
+.\.venv\Scripts\python.exe examples/02_if_branch.py
+.\.venv\Scripts\python.exe examples/03_count_loop.py
 ```
 
-`.env`를 열어 `ANTHROPIC_API_KEY=` 뒤에 본인 키를 넣으세요. 이미 `.env`가 있으면 복사 명령을 건너뛰세요. 실행 환경에도 키가 있으면 그 값을 먼저 읽습니다.
+```bash
+./.venv/bin/python examples/01_function_nodes.py
+./.venv/bin/python examples/02_if_branch.py
+./.venv/bin/python examples/03_count_loop.py
+```
+
+01에서 `count`가 1, 02에서 `coding`과 `general` 응답이 각각 한 번, 03에서 실행 횟수가 1부터 3까지 나오면 설치가 끝난 겁니다.
+
+### API 키 연결하기
+
+`.env`가 없으면 Windows PowerShell에서 `Copy-Item .env.example .env`, macOS에서 `cp .env.example .env`를 실행하세요. `.env`를 편집기로 열고 필요한 항목의 `=` 뒤에 본인 키를 넣으세요.
+
+- `ANTHROPIC_API_KEY`는 04·06·09, `graph.py`, `app.py`에 필요합니다.
+- `OPENAI_API_KEY`는 05·08에 필요합니다.
+- 07은 두 키가 모두 필요합니다.
+
+터미널 환경 변수에도 같은 이름의 키가 있으면 그 값을 먼저 읽습니다. 키를 채팅·콘솔에 표시하거나 Git에 올리지 마세요.
+
+키 설정 후 터미널에서 질문을 보내거나 Streamlit 앱을 띄울 수 있습니다. 질문을 보내면 Claude Haiku API를 호출합니다. 앱을 띄웠다면 터미널에 표시된 **Local URL**을 여세요.
 
 ```powershell
 .\.venv\Scripts\python.exe graph.py "가상환경은 왜 쓰나요?"
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-macOS와 Linux에서는 Python 경로를 `./.venv/bin/python`으로 바꾸고 `cp .env.example .env`로 복사하세요. 질문을 실행하면 Claude Haiku API를 호출합니다.
+```bash
+./.venv/bin/python graph.py "가상환경은 왜 쓰나요?"
+./.venv/bin/python -m streamlit run app.py
+```
 
 ## 질문 세 가지
 
