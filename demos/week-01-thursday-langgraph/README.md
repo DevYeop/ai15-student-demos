@@ -37,6 +37,33 @@ macOS와 Linux에서는 Python 경로를 `./.venv/bin/python`으로 바꾸고 `c
 
 ## 코드 읽는 순서
 
+### 작은 예제부터
+
+`graph.py`가 어렵게 느껴지면 `examples/`의 예제를 번호대로 읽고 실행해 보세요. 단계마다 무엇이 바뀌는지는 표에 적었습니다.
+
+| 순서 | 파일 | 이번에 바뀌는 것 | 필요한 키 |
+| --- | --- | --- | --- |
+| 01 Claude 한 노드 | [`01_claude_graph.py`](examples/01_claude_graph.py) | 노드 하나가 Claude에게 질문하고 답을 받습니다. | Anthropic |
+| 02 OpenAI 한 노드 | [`02_openai_graph.py`](examples/02_openai_graph.py) | 01에서 모델 관련 줄(import, 키 이름, 모델 생성)만 OpenAI로 바꿉니다. | OpenAI |
+| 03 if 분기 | [`03_branch_graph.py`](examples/03_branch_graph.py) | 질문에 “코드”가 있는지 `if`로 판단해 두 노드 중 하나로 갑니다. | 없음 |
+| 04 LLM이 판단하는 분기 | [`04_llm_router_graph.py`](examples/04_llm_router_graph.py) | 03의 `if` 판단을 Claude의 분류로 바꿉니다. | Anthropic |
+| 05 분기마다 다른 모델 파이프라인 | [`05_llm_router_chains.py`](examples/05_llm_router_chains.py) | 04의 답변 노드가 정해진 문장 대신 파이프라인을 실행합니다. `general`은 OpenAI, `coding`은 Claude가 답합니다. | 둘 다 |
+| `graph.py` 완성품 | [`graph.py`](graph.py) | 분기를 두 번 하고 JSON 답변과 오류 처리를 더합니다. 모델은 Claude를 씁니다. | Anthropic |
+
+위의 설치를 마친 뒤 이 폴더에서 실행하세요.
+
+```powershell
+.\.venv\Scripts\python.exe examples\01_claude_graph.py
+.\.venv\Scripts\python.exe examples\02_openai_graph.py
+.\.venv\Scripts\python.exe examples\03_branch_graph.py
+.\.venv\Scripts\python.exe examples\04_llm_router_graph.py
+.\.venv\Scripts\python.exe examples\05_llm_router_chains.py
+```
+
+02와 05는 `.env`의 `OPENAI_API_KEY=` 뒤에 본인 OpenAI 키도 넣어야 합니다. 예전에 만든 `.env`에 이 줄이 없으면 새로 추가하세요. 05는 OpenAI 키가 없어도 `coding` 질문에는 Claude가 답하고 `general` 질문에는 키를 넣으라는 안내가 나옵니다. 설치를 예전에 마쳤다면 `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`를 한 번 더 실행하세요.
+
+### 완성품 읽기
+
 먼저 화면에서 `ask`를 호출하는 줄과 두 조건부 엣지를 찾으세요. 그다음 노드가 State(공유 데이터)에 어떤 값을 넣는지 보고, 화면이 그 값을 어떻게 쓰는지 확인하세요.
 
 | 파일 | 줄 | 역할 |
