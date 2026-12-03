@@ -56,9 +56,12 @@ def question_prompt(instructions):
 
 
 def check_json_syntax(message: AIMessage):
-    # JsonOutputParser가 잘린 JSON을 보정하기 전에 원문을 검사해요.
+    # JsonOutputParser가 잘린 JSON을 보정하기 전에 원문을 검사해요. 바깥 코드 블록은 벗겨요.
+    text = message.text.strip()
+    if text.startswith("```") and text.endswith("```"):
+        text = text.removeprefix("```json").removeprefix("```").removesuffix("```")
     try:
-        json.loads(message.text)
+        json.loads(text)
     except ValueError:
         raise LessonError("모델 응답에 JSON 문법 오류가 있어요.") from None
 

@@ -85,6 +85,22 @@ class GraphTests(unittest.TestCase):
                 self.assertNotIn("items", result)
                 self.assertNotIn("answer", result)
 
+    def test_json_wrapped_in_a_code_block(self):
+        for response, error in [
+            (f"```json\n{MENU_JSON}\n```", None),
+            (f"```json\n{MENU_JSON[:-1]}\n```", "JSON 문법"),
+        ]:
+            with self.subTest(response=response):
+                model, calls = fake_model("general", "json", response)
+                result = ask(MENU_QUESTION, model=model)
+                self.assertEqual(len(calls), 3)
+                if error is None:
+                    self.assertNotIn("error", result)
+                    self.assertEqual([item["name"] for item in result["items"]], ["비빔밥", "볶음밥", "우동"])
+                else:
+                    self.assertIn(error, result["error"])
+                    self.assertNotIn("items", result)
+
     def test_non_food_categories_use_the_same_fields(self):
         model, calls = fake_model("general", "json", '{"items": [{"category": "소설", "name": "토지"}]}')
         result = ask("갈래별로 골라 볼 수 있게 읽을 책을 추천해 줘.", model=model)
