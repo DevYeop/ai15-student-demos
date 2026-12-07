@@ -1,64 +1,32 @@
 # 2주차 월요일 RAG 첫 실습
 
-모델에게 “수업료를 돌려받으려면 어떻게 해야 하나요?”라고 물어봅니다. 수업 안내를 함께 주면 모델이 답을 낼 근거가 생깁니다. 이 실습에서는 RAG의 세 단계인 **찾기 → 붙이기 → 답하기**를 코드로 하나씩 실행합니다.
+> 제가 낸 수업료를 돌려받으려면 어떻게 해야 하나요?
+>
+> 실습용 가상 FAQ · 환불 신청은 첫 수업 전날 오후 6시까지 수업 포털의 환불 신청 메뉴에서 받습니다.
 
-[`examples/faq.py`](examples/faq.py)의 FAQ 10개는 실습용으로 만든 가상 수업 안내입니다. 환불과 과제 마감 등 실제 과정의 운영 안내는 공식 공지에서 확인하세요.
+안내문을 읽고 어디서, 언제까지 신청하는지 답해 보세요. 이 한 줄과 질문을 Claude에 같이 보내면 Claude도 답할 수 있습니다. FAQ가 10개라면 프로그램은 어느 줄을 골라야 할까요? 문서를 **찾고**, 질문에 **붙이고**, 모델이 읽고 **답하는** 흐름을 RAG(검색 증강 생성)라고 부릅니다.
 
-## 01~04 · 문장을 벡터로 바꿔 검색하기
-
-긴 문서는 주제별로 조각(청크)을 내면 질문과 관련된 부분만 찾기 쉽습니다. 이번 실습에서는 FAQ 한 항목을 조각 하나로 봅니다. `text-embedding-3-small`은 글을 벡터로 바꿉니다. 방향이 비슷한 두 벡터는 코사인 유사도가 1에 가까워집니다. [OpenAI 임베딩 문서](https://developers.openai.com/api/docs/guides/embeddings)
-
-```mermaid
-flowchart LR
-    A["01 문장 한 개"] --> B["임베딩<br/>숫자 목록 만들기"]
-    B --> C["02 문장 세 개<br/>코사인 유사도 비교"]
-    C --> D["03 질문의 ‘돌려받’"] --> E["같은 글자가 없어<br/>‘환불’ FAQ를 놓침"]
-    D --> F["04 질문과 FAQ를 벡터로"] --> G["뜻이 비슷한<br/>‘환불’ FAQ를 찾음"]
-```
-
-주문번호나 상품코드처럼 정확한 글자가 중요할 때는 키워드 검색이 유용합니다. 표현이 달라도 뜻이 비슷한 문서를 찾을 때는 벡터를 비교하는 시맨틱 검색이 잘 맞습니다.
-
-## 05~06 · 찾은 근거로 답하기
-
-주문이나 출석 기록은 보통 관계형 데이터베이스(RDB)에 저장하고 주문번호나 교육생 번호로 조회합니다. Chroma 같은 벡터 데이터베이스는 문서 벡터를 저장하고 질문 벡터와 가까운 문서를 찾을 때 씁니다.
-
-05에서는 문서 벡터를 목록에 둡니다. 06에서는 Chroma에 문서와 벡터를 함께 저장해 다음 실행에서도 읽습니다. Chroma의 코사인 거리를 `1 - 거리`로 바꾸면 05의 코사인 유사도와 같은 기준으로 비교할 수 있습니다. [Chroma 거리 설정 문서](https://docs.trychroma.com/docs/collections/configure)
-
-05~07은 검색 점수가 0.40 이상일 때 `answer_from_doc`에 문서와 질문을 건넵니다. 이 함수는 목요일과 같은 방식으로 프롬프트, Claude, 답변에서 글을 꺼내는 파서를 연결합니다. [공통 답변 코드](examples/rag_answer.py)
-
-```mermaid
-flowchart TB
-    subgraph prep["준비할 때"]
-        D["FAQ 10개"] --> E["문서 임베딩"] --> S["05 목록 · 06 Chroma"]
-    end
-    subgraph ask["질문할 때"]
-        Q["질문"] --> V["질문 임베딩"] --> R["찾기<br/>가장 비슷한 문서 1개"]
-        R --> C{"유사도가 0.40 이상인가?"}
-        C -->|"예"| P["붙이기<br/>문서와 질문을 함께 보냄"] --> A["답하기<br/>Claude가 문서를 보고 답함"]
-        C -->|"아니요"| N["자료에 없어요."]
-    end
-    S -.-> R
-```
-
-`0.40`은 이 FAQ와 두 예시 질문에 맞춘 실습 기준입니다. 문서나 임베딩 모델을 바꾸면 맞는 질문과 관련 없는 질문을 다시 넣어 점수를 비교해 보세요. `examples/faq.py`의 `QUESTIONS`에서 질문을 바꿀 수 있습니다. 06에서 FAQ도 바꿨다면 `.chroma` 폴더 이름을 `.chroma-backup` 등으로 바꾼 뒤 다시 실행하면 새 문서로 검색합니다.
-
-## 07 · 목요일 LangGraph에 연결하기
-
-목요일 09에서 `search`가 SQLite 키워드 검색을 했습니다. 07은 같은 위치에 05의 벡터 검색을 넣고, 찾은 문서가 있는지에 따라 답변 경로를 고릅니다.
+## 첫 RAG 실습 순서
 
 ```mermaid
 flowchart LR
-    subgraph before["목요일 09"]
-        S1["START"] --> K["search<br/>SQLite 키워드 검색"]
-        K -->|"찾음"| A1["DB 문서를 보고 답함"]
-        K -->|"못 찾음"| L["LLM에 질문을 바로 보냄"]
-    end
-    subgraph after["월요일 07"]
-        S2["START"] --> V["search<br/>벡터 검색"]
-        V -->|"근거 있음"| A2["answer_with_docs"] --> Z["END"]
-        V -->|"근거 부족"| N["answer_unknown"] --> Z
-    end
+    A["환불 FAQ 읽기"] --> B["03 키워드 검색"] --> C["01 임베딩"]
+    C --> D["02 유사도 비교"] --> E["04 검색 1위"] --> F["05 Claude 답변"]
 ```
+
+파일 번호는 그대로 두고 아래 순서대로 실행합니다. [설치](#python-311로-설치하기) · [API 키](#api-키-연결하기) · [실행 명령](#예제-실행하기)
+
+| 파일 | 화면에서 확인할 것 | 다음 질문 |
+|---|---|---|
+| [03_keyword_search.py](examples/03_keyword_search.py) | `돌려받`은 `[]`, `환불`은 FAQ 한 줄 | 글자가 달라도 비슷한 뜻을 찾을 수 있을까요? |
+| [01_embedding.py](examples/01_embedding.py) | 문장 하나를 바꾼 숫자 1,536개 중 앞의 다섯 개 | 숫자 목록 두 개는 어떻게 비교할까요? |
+| [02_cosine_similarity.py](examples/02_cosine_similarity.py) | ‘환불하고 싶어요’를 기준으로 ‘돈 돌려받고 싶어요’와 ‘오늘 날씨 좋네요’의 점수 비교 | 이 점수로 FAQ 10개를 줄 세우면 어떤 문서가 1위일까요? |
+| [04_semantic_search.py](examples/04_semantic_search.py) | 첫 화면과 같은 환불 질문의 검색 1위와 점수 | FAQ에 없는 질문에도 1위가 나올까요? |
+| [05_rag.py](examples/05_rag.py) | 환불 답변에는 신청 메뉴와 기한, 목성 질문에는 ‘자료에 없어요.’ | 처음에 직접 읽은 답과 Claude의 답을 비교해 보세요. |
+
+### 검색 1위로 답할 수 있을까요?
+
+04는 FAQ에 목성 안내가 없어도 점수가 가장 높은 문서를 보여 줍니다. 05는 1위 점수가 0.40 미만이면 Claude를 부르기 전에 “자료에 없어요.”라고 답합니다. 0.40 이상이면 문서와 질문을 Claude에 보내고, 문서에 답을 뒷받침할 내용이 없을 때도 같은 문구로 답하도록 안내합니다. 0.40은 이 FAQ에 맞춘 실습 기준입니다. [공통 답변 코드](examples/rag_answer.py)
 
 ## Python 3.11로 설치하기
 
@@ -97,14 +65,22 @@ test -f .env || cp .env.example .env
 
 ### 예제 실행하기
 
-03번을 실행할 때 쓴 명령에서 `examples/03_keyword_search.py`를 원하는 예제 경로로 바꿉니다. 각 예제는 앞 번호를 실행하지 않아도 동작합니다.
+03을 실행한 명령에서 `examples/03_keyword_search.py`를 아래 파일 경로로 바꿔 실행합니다. 각 파일은 따로 실행할 수 있습니다.
 
-| 예제 | 실행 결과에서 볼 것 |
-| --- | --- |
-| [01_embedding.py](examples/01_embedding.py) | 숫자 1,536개 중 앞의 다섯 개 |
-| [02_cosine_similarity.py](examples/02_cosine_similarity.py) | ‘돈 돌려받고 싶어요’가 ‘오늘 날씨 좋네요’보다 높은 점수 |
-| [03_keyword_search.py](examples/03_keyword_search.py) | 같은 뜻이어도 ‘돌려받’으로는 검색 결과가 비어 있음 |
-| [04_semantic_search.py](examples/04_semantic_search.py) | 같은 질문에서 ‘환불’ FAQ가 검색 1위 |
-| [05_rag.py](examples/05_rag.py) | 수업 포털의 환불 신청 메뉴와 신청 기한을 답변. 목성 질문에는 `자료에 없어요.` |
-| [06_chroma.py](examples/06_chroma.py) | 첫 실행에서 `.chroma`에 문서 10개 저장. 두 번째 실행에서 10개를 재사용하고 같은 두 질문에 답변 |
-| [07_langgraph_rag.py](examples/07_langgraph_rag.py) | 근거가 있으면 `answer_with_docs`, 유사도가 낮으면 `answer_unknown`으로 이동 |
+```text
+examples/03_keyword_search.py
+examples/01_embedding.py
+examples/02_cosine_similarity.py
+examples/04_semantic_search.py
+examples/05_rag.py
+```
+
+04의 기본 질문은 첫 화면과 같은 환불 질문입니다. 05는 `examples/faq.py`에 있는 환불 질문과 목성 질문을 차례로 실행합니다.
+
+## 확장 · 강사 시연
+
+1. **청크**. FAQ 한 항목이 문서 조각 한 개입니다. 긴 문서는 주제별로 나누면 필요한 부분을 찾기 쉽습니다.
+2. **관계형 DB와 벡터 DB**. 주문번호로 주문을 찾을 때는 값으로 비교하고, 뜻이 가까운 안내를 찾을 때는 벡터로 비교합니다.
+3. **하이브리드 검색**. 상품코드처럼 글자가 정확해야 하면 키워드 검색을 씁니다. 뜻을 비교하는 시맨틱 검색의 결과와 함께 쓸 수도 있습니다.
+4. **[06_chroma.py](examples/06_chroma.py)**. 첫 실행에서 `.chroma`에 FAQ 10개를 저장하고 두 번째 실행에서 다시 읽는지 확인합니다. 코사인 거리를 `1 - 거리`로 바꾸면 05의 유사도 점수와 같은 기준이 됩니다. FAQ를 바꿨다면 `.chroma` 폴더 이름을 `.chroma-backup` 등으로 바꾸고 다시 실행하세요. [Chroma 거리 설정 문서](https://docs.trychroma.com/docs/collections/configure)
+5. **[07_langgraph_rag.py](examples/07_langgraph_rag.py)**. 목요일 09의 SQLite 키워드 검색을 벡터 검색으로 바꿉니다. 환불은 `answer_with_docs`, 점수가 낮은 목성 질문은 `answer_unknown`으로 이동하는지 확인합니다.
