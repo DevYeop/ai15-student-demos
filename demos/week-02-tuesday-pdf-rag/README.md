@@ -39,3 +39,34 @@ PDF의 SHA-256은 `BF8ABF8D73F566D7E01AA3C4100EE8D5434E6F02F082B3B44AC96125BB4D5
 `search_pdf.py` 상단의 `QUESTION`을 바꾸고 다시 실행하세요. 재정렬 후 1위의 원문으로 질문에 답할 수 있는지 먼저 읽어보세요. 예를 들어 “우리 아파트 우유팩 수거함은 몇 동 앞에 있어요?”를 넣으면 배출 요령은 검색되지만 아파트 수거함의 위치는 문서에 없습니다.
 
 모델 설명은 [intfloat · E5](https://huggingface.co/intfloat/multilingual-e5-small)와 [BAAI · BGE](https://huggingface.co/BAAI/bge-reranker-v2-m3)를 참고하세요. BGE 점수는 해당 모델에서 후보를 정렬하는 값입니다. 점수를 확률로 해석하거나 BM25 점수와 직접 비교하지 않습니다.
+
+## 출처를 붙여 답변하고 검사하기
+
+`answer_pdf.py`는 재정렬 상위 3개 청크에서 주장마다 PDF 쪽을 붙여 답변 초안을 만듭니다. 첫 번째 Claude 호출로 답변을 만든 뒤, 두 검사는 각각 별도 호출로 수행합니다.
+
+- **근거 충실도**는 각 주장을 인용한 실제 쪽이 뒷받침하는지 판단합니다. 코드도 이번에 가져온 청크와 쪽 번호가 맞는지 검사합니다.
+- **유용성**은 질문의 대상과 조건을 실제로 답했는지 판단합니다. 예를 들어 우유팩을 씻으라는 안내가 맞아도 전용수거함이 없을 때 어디로 가져갈지 빠지면 통과하지 못합니다.
+
+두 검사를 통과하면 출처를 붙여 출력합니다. 한 검사라도 실패하면 검색어를 바꿔 한 번 더 검색하고, 원래 질문으로 답변을 다시 만든 뒤 두 검사를 반복합니다. 두 번째에도 부족하거나 쓸 수 있는 새 검색어가 없으면 답을 보류합니다.
+
+```powershell
+# API 키 없이 세 사례 실행
+.\.venv\Scripts\python.exe -X utf8 answer_pdf.py --offline
+
+# ANTHROPIC_API_KEY를 현재 셸 환경 변수에 연결한 뒤 실제 Claude 호출
+.\.venv\Scripts\python.exe -X utf8 answer_pdf.py
+```
+
+**`--offline` 시연**은 PDF, E5, SQLite, BM25, RRF, BGE 검색을 실제로 실행합니다. 답변 초안, 두 검사 판정, 바꿀 검색어는 `offline_cases.py`에 준비한 모의 응답입니다. 폐식용유 재검색, 사실은 맞지만 질문에 답하지 못한 우유팩 초안, 아파트 수거함 위치 보류를 차례로 확인합니다.
+
+**Claude API 모드**에서는 `answer_pdf.py` 상단의 `QUESTION`부터 바꿔 보세요. 실제 응답·평가 결과·재검색어는 달라질 수 있습니다. 이 예제의 판정은 모델 판단이며 사람의 원문 대조를 대신하지 않습니다. [Anthropic · 구조화 출력](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
+
+## 검색 조사 14문항 다시 실행
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 benchmark_pdf.py
+```
+
+[조사 실측 결과](benchmark_results.json)는 고정 질문 14개와 정답 청크, 네 방식의 순위와 상위 후보를 담습니다. 코드가 저장한 `benchmark_reproduced.json`과 대조할 수 있습니다. 근거가 있는 12문항에서 1위에 근거가 온 수는 BM25 8, E5 7, RRF 8, BGE 재정렬 10입니다. 근거가 없는 2문항은 이 집계에서 뺐습니다. 이 수치는 해당 PDF의 검색 순위만 평가합니다.
+
+조사는 재현을 위해 14개 질문을 문서와 한 번에 묶어 임베딩하고, 정규화 벡터의 내적으로 순위를 계산합니다. 한 질문씩 SQLite로 실행하는 실습과 일부 하위 후보 순서가 달라질 수 있습니다. BGE는 혼합 상위 8개만 받기 때문에 그 밖의 근거는 검색어를 먼저 바꿔야 다시 들어올 수 있습니다.

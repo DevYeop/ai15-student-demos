@@ -15,7 +15,7 @@ RRF_K = 60
 OUTPUT = Path(__file__).with_name("ranking.json")
 
 
-def main():
+def retrieve(query, *, question=None):
     # PDF 표를 품목·배출요령 단위로 읽고 페이지 번호를 보존한다.
     chunks = read_chunks()
     chunk_ids = list(chunks)
@@ -23,7 +23,7 @@ def main():
     print(f"PDF에서 청크 {len(texts)}개를 읽었습니다. 임베딩을 계산합니다.", flush=True)
 
     # 같은 모델로 문서와 질문을 숫자 목록으로 바꾼다.
-    vectors = embed([f"passage: {text}" for text in texts] + [f"query: {QUESTION}"])
+    vectors = embed([f"passage: {text}" for text in texts] + [f"query: {query}"])
     document_vectors, query_vector = vectors[:-1], vectors[-1]
     with sqlite3.connect(":memory:") as db:
         db.enable_load_extension(True)
@@ -39,7 +39,7 @@ def main():
 
     # BM25는 질문과 청크에 함께 등장하는 글자 조각을 비교한다.
     bm25 = BM25Okapi([bigrams(text) for text in texts])
-    keyword_scores = bm25.get_scores(bigrams(QUESTION))
+    keyword_scores = bm25.get_scores(bigrams(query))
     keyword_rank = [chunk_id for chunk_id, score in sorted(
         zip(chunk_ids, keyword_scores), key=lambda pair: -pair[1]
     ) if score > 0]
@@ -54,9 +54,20 @@ def main():
 
     # 같은 후보만 질문과 짝지어 다시 평가한다.
     print(f"상위 {len(candidates)}개를 재정렬합니다.", flush=True)
-    pairs = [(QUESTION, chunks[chunk_id]["text"]) for chunk_id in candidates]
+    pairs = [(question or query, chunks[chunk_id]["text"]) for chunk_id in candidates]
     scores = dict(zip(candidates, rerank(pairs)))
     reranked = sorted(candidates, key=scores.get, reverse=True)
+    return {
+        "question": query, "chunk_count": len(chunks), "keyword": keyword_rank,
+        "semantic": semantic_rank, "hybrid": candidates, "rerank": reranked,
+        "scores": scores, "chunks": {chunk_id: chunks[chunk_id] for chunk_id in candidates},
+    }
+
+
+def main():
+    ranking = retrieve(QUESTION)
+    candidates, reranked = ranking["hybrid"], ranking["rerank"]
+    scores, chunks = ranking["scores"], ranking["chunks"]
 
     print(f"\n질문: {QUESTION}\n")
     print("청크       PDF 쪽    혼합 순위 → 재정렬 순위    BGE 점수")
@@ -71,11 +82,7 @@ def main():
     print("재정렬 1위 원문", f"(PDF {', '.join(map(str, first['pages']))}쪽)")
     print(first["text"])
 
-    OUTPUT.write_text(json.dumps({
-        "question": QUESTION, "chunk_count": len(chunks), "keyword": keyword_rank,
-        "semantic": semantic_rank, "hybrid": candidates, "rerank": reranked,
-        "scores": scores, "chunks": {chunk_id: chunks[chunk_id] for chunk_id in candidates},
-    }, ensure_ascii=False, indent=2), encoding="utf-8")
+    OUTPUT.write_text(json.dumps(ranking, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":
