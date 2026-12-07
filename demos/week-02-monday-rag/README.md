@@ -24,6 +24,8 @@ flowchart LR
 
 05에서는 문서 벡터를 목록에 둡니다. 06에서는 Chroma에 문서와 벡터를 함께 저장해 다음 실행에서도 읽습니다. Chroma의 코사인 거리를 `1 - 거리`로 바꾸면 05의 코사인 유사도와 같은 기준으로 비교할 수 있습니다. [Chroma 거리 설정 문서](https://docs.trychroma.com/docs/collections/configure)
 
+05~07은 검색 점수가 0.40 이상일 때 `answer_from_doc`에 문서와 질문을 건넵니다. 이 함수는 목요일과 같은 방식으로 프롬프트, Claude, 답변에서 글을 꺼내는 파서를 연결합니다. [공통 답변 코드](examples/rag_answer.py)
+
 ```mermaid
 flowchart TB
     subgraph prep["준비할 때"]
@@ -32,7 +34,7 @@ flowchart TB
     subgraph ask["질문할 때"]
         Q["질문"] --> V["질문 임베딩"] --> R["찾기<br/>가장 비슷한 문서 1개"]
         R --> C{"유사도가 0.40 이상인가?"}
-        C -->|"예"| P["붙이기<br/>문서와 질문을 함께 보냄"] --> A["답하기<br/>모델이 문서를 보고 답함"]
+        C -->|"예"| P["붙이기<br/>문서와 질문을 함께 보냄"] --> A["답하기<br/>Claude가 문서를 보고 답함"]
         C -->|"아니요"| N["자료에 없어요."]
     end
     S -.-> R
@@ -75,9 +77,13 @@ Windows에서는 `.\.venv\Scripts\python.exe examples/03_keyword_search.py`, mac
 
 ### API 키 연결하기
 
-01·02·04~07은 OpenAI API를 호출합니다. 임베딩에는 `text-embedding-3-small`, 답변 생성에는 `gpt-4.1-mini`를 씁니다. [GPT-4.1 mini 모델 문서](https://developers.openai.com/api/docs/models/gpt-4.1-mini)
+| 예제 | 필요한 API 키 |
+| --- | --- |
+| 03 | 키 없이 실행 |
+| 01·02·04 | `OPENAI_API_KEY` · `text-embedding-3-small`로 문장과 문서를 벡터로 바꿈 |
+| 05~07 | `OPENAI_API_KEY` · 임베딩 / `ANTHROPIC_API_KEY` · Claude Haiku 4.5로 답변 생성 |
 
-실습 폴더에 `.env`가 없을 때만 아래 명령으로 만듭니다. `.env`를 열고 `OPENAI_API_KEY=` 뒤에 자신의 키를 입력한 뒤 저장하세요. 실제 키는 채팅이나 GitHub에 올리지 마세요.
+실습 폴더에 `.env`가 없을 때만 아래 명령으로 만듭니다. `.env`를 열고 실행할 예제에 필요한 항목의 `=` 뒤에 자신의 키를 입력하세요. 이미 `.env`가 있으면 기존 값을 보관하고 빠진 항목만 추가하세요. 실제 키는 채팅이나 GitHub에 올리지 마세요. [OpenAI 임베딩 문서](https://developers.openai.com/api/docs/guides/embeddings) · [Claude Haiku 4.5 모델 문서](https://platform.claude.com/docs/en/models/haiku-4-5/overview)
 
 ```powershell
 # Windows PowerShell

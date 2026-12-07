@@ -1,8 +1,11 @@
 from dotenv import load_dotenv
-from openai import OpenAI
+from openai import DefaultHttpxClient, OpenAI
 
 load_dotenv()
-client = OpenAI()
+client = OpenAI(
+    base_url="https://api.openai.com/v1",
+    http_client=DefaultHttpxClient(trust_env=False, follow_redirects=False),
+)
 sentences = ["환불하고 싶어요.", "돈 돌려받고 싶어요.", "오늘 날씨 좋네요."]
 
 # 세 문장 모두 같은 모델로 바꿔야 숫자 목록을 비교할 수 있습니다.

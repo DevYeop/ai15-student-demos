@@ -1,9 +1,13 @@
 from dotenv import load_dotenv
-from openai import OpenAI
+from openai import DefaultHttpxClient, OpenAI
 from faq import FAQ, QUESTIONS
+from rag_answer import answer_from_doc
 
 load_dotenv()
-client = OpenAI()
+client = OpenAI(
+    base_url="https://api.openai.com/v1",
+    http_client=DefaultHttpxClient(trust_env=False, follow_redirects=False),
+)
 model = "text-embedding-3-small"
 threshold = 0.40
 
@@ -21,10 +25,5 @@ for question in QUESTIONS:
         print("자료에 없어요.")
         continue
 
-    # 붙이기 → 답하기 · 찾은 문서를 질문과 함께 보내 답의 근거를 줍니다.
-    response = client.responses.create(
-        model="gpt-4.1-mini", store=False,
-        instructions="자료만 보고 한 문장으로 답하세요. 근거가 없으면 '자료에 없어요.'라고 답하세요.",
-        input=f"자료: {FAQ[best]}\n질문: {question}",
-    )
-    print(response.output_text)
+    # 붙이기 → 답하기 · 찾은 문서를 질문과 함께 Claude에 보내 답의 근거를 줍니다.
+    print(answer_from_doc(FAQ[best], question))

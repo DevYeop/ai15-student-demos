@@ -1,11 +1,15 @@
 from pathlib import Path
 import chromadb
 from dotenv import load_dotenv
-from openai import OpenAI
+from openai import DefaultHttpxClient, OpenAI
 from faq import FAQ, QUESTIONS
+from rag_answer import answer_from_doc
 
 load_dotenv()
-client = OpenAI()
+client = OpenAI(
+    base_url="https://api.openai.com/v1",
+    http_client=DefaultHttpxClient(trust_env=False, follow_redirects=False),
+)
 model = "text-embedding-3-small"
 # 파일로 저장하면 프로그램을 껐다 켜도 문서 벡터를 재사용합니다.
 db = chromadb.PersistentClient(path=str(Path(__file__).resolve().parents[1] / ".chroma"))
@@ -25,6 +29,5 @@ for question in QUESTIONS:
     if score < 0.40:
         print("자료에 없어요.")
         continue
-    instruction = "자료만 보고 한 문장으로 답하세요. 근거가 없으면 '자료에 없어요.'라고 답하세요."
-    prompt = f"{instruction}\n자료: {result['documents'][0][0]}\n질문: {question}"
-    print(client.responses.create(model="gpt-4.1-mini", input=prompt, store=False).output_text)
+    # 저장소만 달라졌으므로 05와 같은 함수로 Claude에 문서를 보냅니다.
+    print(answer_from_doc(result["documents"][0][0], question))

@@ -1,11 +1,15 @@
 from typing import TypedDict
 from dotenv import load_dotenv
 from langgraph.graph import END, START, StateGraph
-from openai import OpenAI
+from openai import DefaultHttpxClient, OpenAI
 from faq import FAQ, QUESTIONS
+from rag_answer import answer_from_doc
 
 load_dotenv()
-client = OpenAI()
+client = OpenAI(
+    base_url="https://api.openai.com/v1",
+    http_client=DefaultHttpxClient(trust_env=False, follow_redirects=False),
+)
 model = "text-embedding-3-small"
 documents = client.embeddings.create(model=model, input=FAQ).data
 # 노드가 질문, 검색 근거, 답변을 이 상태에 적어 다음 노드로 넘깁니다.
@@ -15,10 +19,9 @@ def search(state: State):
     query = client.embeddings.create(model=model, input=state["question"]).data[0].embedding
     scores = [sum(a * b for a, b in zip(query, doc.embedding)) for doc in documents]
     return {"found": FAQ[scores.index(max(scores))] if max(scores) >= 0.40 else ""}
-# 근거가 있는 경로에서만 LLM에 문서를 보냅니다.
+# 근거가 있는 경로에서만 Claude에 문서를 보냅니다.
 def answer_with_docs(state: State):
-    prompt = f"자료만 보고 답하세요. 근거가 없으면 '자료에 없어요.'라고 답하세요.\n자료: {state['found']}\n질문: {state['question']}"
-    return {"answer": client.responses.create(model="gpt-4.1-mini", input=prompt, store=False).output_text}
+    return {"answer": answer_from_doc(state["found"], state["question"])}
 def router(state: State):
     return "answer_with_docs" if state["found"] else "answer_unknown"
 builder = StateGraph(State).add_node(search).add_node(answer_with_docs)

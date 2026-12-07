@@ -1,9 +1,12 @@
 from dotenv import load_dotenv
-from openai import OpenAI
+from openai import DefaultHttpxClient, OpenAI
 
 # API 키를 코드에 적지 않고 .env에서 읽습니다.
 load_dotenv()
-client = OpenAI()
+client = OpenAI(
+    base_url="https://api.openai.com/v1",
+    http_client=DefaultHttpxClient(trust_env=False, follow_redirects=False),
+)
 sentence = "환불하고 싶어요."
 
 # 문장을 숫자 목록으로 바꾸면 문장끼리 의미를 비교할 수 있습니다.

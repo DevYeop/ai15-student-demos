@@ -1,9 +1,12 @@
 from dotenv import load_dotenv
-from openai import OpenAI
+from openai import DefaultHttpxClient, OpenAI
 from faq import FAQ, QUESTIONS
 
 load_dotenv()
-client = OpenAI()
+client = OpenAI(
+    base_url="https://api.openai.com/v1",
+    http_client=DefaultHttpxClient(trust_env=False, follow_redirects=False),
+)
 
 # FAQ 한 항목을 문서 한 조각으로 보고, 조각마다 벡터 하나를 만듭니다.
 documents = client.embeddings.create(model="text-embedding-3-small", input=FAQ).data
