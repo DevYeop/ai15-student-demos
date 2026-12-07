@@ -18,6 +18,6 @@ VS Code에서 `demos/week-01-saturday-chatbot` 폴더를 여세요. 설치와 �
 
 ## 월요일 RAG 첫 실습
 
-VS Code에서 `demos/week-02-monday-rag` 폴더를 여세요. 예제 7개에서 임베딩, 벡터 검색, Chroma 저장, LangGraph 분기를 차례로 실습합니다. 03번 키워드 검색은 API 키 없이 실행할 수 있습니다. [월요일 실습 README](demos/week-02-monday-rag/README.md)
+VS Code에서 `demos/week-02-monday-rag` 폴더를 여세요. NotebookLM에서 답의 인용을 확인한 뒤 FAQ 10개에서 원문을 찾아 Claude에 보내는 실습을 합니다. 03번 키워드 검색은 API 키 없이 실행할 수 있습니다. [월요일 실습 README](demos/week-02-monday-rag/README.md)
 
 설치가 막히면 저장소 루트나 실습 폴더의 Claude Code에서 `/setup-monday-rag-env`를 입력하세요.

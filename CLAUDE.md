@@ -10,4 +10,4 @@
 
 ## 월요일 RAG 실습
 
-2주차 월요일 RAG 설치와 예제 실행은 [setup-monday-rag-env 스킬](demos/week-02-monday-rag/.claude/skills/setup-monday-rag-env/SKILL.md)을 참고합니다. `demos/week-02-monday-rag`의 Python 3.11 `.venv`로 03번을 실행하면 키 없이 설치를 확인할 수 있습니다. 01·02·04번에는 임베딩용 `OPENAI_API_KEY`가 필요하고, 05~07번에는 답변용 `ANTHROPIC_API_KEY`도 필요합니다.
+2주차 월요일 RAG 설치와 예제 실행은 [setup-monday-rag-env 스킬](demos/week-02-monday-rag/.claude/skills/setup-monday-rag-env/SKILL.md)을 참고합니다. `demos/week-02-monday-rag`의 Python 3.11 `.venv`로 03번을 실행하면 키 없이 설치를 확인할 수 있습니다. 01·02·04번에는 임베딩용 `OPENAI_API_KEY`가 필요하고, 05번에는 답변용 `ANTHROPIC_API_KEY`도 필요합니다.
