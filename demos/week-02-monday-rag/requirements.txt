@@ -1,0 +1,4 @@
+chromadb==1.5.9
+langgraph==1.2.25
+openai==3.65.0
+python-dotenv==1.2.4
