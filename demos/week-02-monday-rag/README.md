@@ -43,7 +43,15 @@ RAG는 질문에 맞는 자료를 찾고, 그 자료를 프롬프트에 붙여 �
 - `chunk_size`는 한 청크에 담는 텍스트 크기입니다.
 - `chunk_overlap`은 이웃 청크가 공유하는 텍스트 크기입니다.
 
-[`00_chunk_overlap.py`](examples/00_chunk_overlap.py)는 문자 단위로 자릅니다. 도구에 따라 토큰 수를 쓰기도 합니다. `ABCDEFGHIJKL`을 다섯 글자씩 읽고 두 글자를 겹치면, 시작점이 세 글자씩 이동합니다. 결과는 ABC**DE** / **DE**F**GH** / **GH**I**JK** / **JK**L입니다.
+[`00_chunk_overlap.py`](examples/00_chunk_overlap.py)는 `ABCDEFGHIJKL`을 문자 단위로 자릅니다. 도구에 따라 토큰 수를 쓰기도 합니다. `(5, 2)`를 기준으로 겹치는 크기만 `0`으로 바꿔 보고, 다시 기준으로 돌아와 청크 크기만 `7`로 바꿔 보세요.
+
+| (chunk_size, chunk_overlap) | 시작:끝과 잘린 글 |
+|---|---|
+| (5, 2) | `0:5 ABCDE` / `3:8 DEFGH` / `6:11 GHIJK` / `9:12 JKL` |
+| (5, 0) | `0:5 ABCDE` / `5:10 FGHIJ` / `10:12 KL` |
+| (7, 2) | `0:7 ABCDEFG` / `5:12 FGHIJKL` |
+
+`0:5`는 0번 문자부터 5번 직전까지입니다. `(5, 2)`에서 첫 두 조각은 **DE**를 공유합니다. 끝 위치는 문자열 길이를 넘지 않게 하고, 마지막 문자까지 읽으면 멈춥니다.
 
 Python에서 `python examples/00_chunk_overlap.py`를 실행해 출력을 확인하세요. API 키와 추가 패키지는 필요 없습니다.
 
