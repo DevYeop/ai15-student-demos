@@ -18,7 +18,7 @@ PDF의 SHA-256은 `BF8ABF8D73F566D7E01AA3C4100EE8D5434E6F02F082B3B44AC96125BB4D5
 
 ## 단계별 코드 실습
 
-처음 실습하는 교육생은 [01~09 단계별 예제](examples/README.md)에서 한 파일씩 실행해 보세요. PDF 한 쪽 읽기부터 검색어를 한 번 바꿔 다시 찾고, 그래도 자료가 부족하면 답을 보류하는 흐름까지 살펴봅니다. 예제는 모두 API 키 없이 실행합니다.
+처음 실습하는 교육생은 [01~11 단계별 예제](examples/README.md)에서 한 파일씩 실행해 보세요. 01~09는 PDF 읽기부터 답변 검사와 재검색까지 이어집니다. 10·11은 Self-RAG와 Adaptive-RAG의 핵심 아이디어를 짧게 실습합니다. 예제는 모두 API 키 없이 실행합니다.
 
 ## 실행
 
@@ -64,6 +64,16 @@ PDF의 SHA-256은 `BF8ABF8D73F566D7E01AA3C4100EE8D5434E6F02F082B3B44AC96125BB4D5
 **`--offline` 시연**은 PDF, E5, SQLite, BM25, RRF, BGE 검색을 실제로 실행합니다. 답변 초안, 두 검사 판정, 바꿀 검색어는 `offline_cases.py`에 준비한 모의 응답입니다. 폐식용유 재검색, 사실은 맞지만 질문에 답하지 못한 우유팩 초안, 아파트 수거함 위치 보류를 차례로 확인합니다.
 
 **Claude API 모드**에서는 `answer_pdf.py` 상단의 `QUESTION`부터 바꿔 보세요. 실제 응답·평가 결과·재검색어는 달라질 수 있습니다. 이 예제의 판정은 모델 판단이며 사람의 원문 대조를 대신하지 않습니다. [Anthropic · 구조화 출력](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
+
+## Self-RAG와 Adaptive-RAG 입문
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 -B -m examples.step_10_self_rag
+.\.venv\Scripts\python.exe -X utf8 -B -m examples.step_11_adaptive_rag
+```
+
+- [10 Self-RAG](examples/step_10_self_rag.py)는 정해 둔 조건으로 모의 초안을 검사합니다. 세척 안내는 원문에 있어 근거를 통과하지만 배출 장소가 빠져 관련성·유용성에서 실패합니다. 출력은 `다음 행동 · 재검색`입니다. 논문에서는 모델이 학습한 reflection tokens로 검색 필요성, 자료 관련성, 근거, 유용성을 나타냅니다. [Asai 외 · Self-RAG](https://arxiv.org/abs/2310.11511)
+- [11 Adaptive-RAG](examples/step_11_adaptive_rag.py)는 질문이 들어오면 검색 전에 규칙으로 경로를 고릅니다. 인사는 0회, 한 품목 규정은 1회, 두 품목 비교는 2회 검색합니다. 답변 검사 뒤 재검색은 09에서 다룹니다. 논문에서는 학습한 분류기가 질문 복잡도에 따라 검색 경로를 고릅니다. [Jeong 외 · Adaptive-RAG](https://aclanthology.org/2024.naacl-long.389/)
 
 ## 검색 조사 14문항 다시 실행
 
