@@ -44,7 +44,7 @@ def retrieve(query, *, question=None):
         zip(chunk_ids, keyword_scores), key=lambda pair: -pair[1]
     ) if score > 0]
 
-    # RRF는 서로 다른 점수 대신 검색 순위를 더한다.
+    # 순위가 높을수록 큰 값을 더한다. 두 검색에 모두 나온 청크는 두 번 더한다.
     rrf_scores = defaultdict(float)
     for ranking in (keyword_rank, semantic_rank):
         for rank, chunk_id in enumerate(ranking, start=1):

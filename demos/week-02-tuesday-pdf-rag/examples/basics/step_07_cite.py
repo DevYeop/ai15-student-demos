@@ -1,7 +1,0 @@
-from examples.basics.step_03_search import QUESTION, search
-
-# 출처를 붙이는 연습이므로 검색 1위 청크 하나를 사용합니다.
-chunk_id, text, pages, _ = search(QUESTION, k=1)[0]
-# 표의 품목명 뒤에 있는 배출 요령을 그대로 가져옵니다.
-answer = text.split(" - ", 1)[-1]
-print(f"{answer}\n출처: recycling.pdf {pages}쪽 · 청크 {chunk_id}")
