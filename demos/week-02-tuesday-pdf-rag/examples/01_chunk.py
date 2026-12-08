@@ -1,3 +1,5 @@
+from struct import unpack
+
 import pdfplumber
 
 if not __package__:
@@ -14,7 +16,10 @@ with pdfplumber.open(PDF) as pdf:
 chunk = " ".join(cell for cell in row if cell)
 # E5에서 문서 입력 앞에는 passage:를 붙입니다.
 vector = embed([f"passage: {chunk}"])[0]
+# 벡터 DB에 저장하는 바이트를 화면에 보여 줄 실수 배열로 바꿉니다.
+numbers = list(unpack(f"{len(vector) // 4}f", vector))
 
-print("PDF 8쪽 · 폐식용유 청크")
+print("PDF 8쪽 · 청크 원문")
 print(chunk)
-print(f"벡터 · {len(vector) // 4}개 숫자")  # float32 숫자 하나는 4바이트입니다.
+print(f"임베딩 · {len(numbers)}차원")
+print([round(value, 4) for value in numbers])
