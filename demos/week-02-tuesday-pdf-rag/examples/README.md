@@ -1,5 +1,7 @@
 # PDF RAG를 한 단계씩 실행하기
 
+**[입문 5단계](basics/README.md)**를 먼저 실행하세요. 아래는 심화 실습용입니다.
+
 [실습 준비](../README.md#준비)를 마친 뒤 터미널을 `demos/week-02-tuesday-pdf-rag`에 두세요. 공식 PDF 파일 이름은 `recycling.pdf`입니다. `-m examples.파일이름`은 현재 폴더에서 예제를 찾아 실행합니다. 각 파일은 따로 실행할 수 있습니다.
 
 - 공통으로 Python 3.13 가상환경과 `requirements.txt`의 패키지, 공식 PDF를 씁니다.
