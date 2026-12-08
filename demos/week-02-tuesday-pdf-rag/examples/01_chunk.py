@@ -19,7 +19,7 @@ vector = embed([f"passage: {chunk}"])[0]
 # 벡터 DB에 저장하는 바이트를 화면에 보여 줄 실수 배열로 바꿉니다.
 numbers = list(unpack(f"{len(vector) // 4}f", vector))
 
-print("PDF 8쪽 · 청크 원문")
+print("PDF 8쪽 · 폐식용유 청크")
 print(chunk)
 print(f"임베딩 · {len(numbers)}차원")
 print([round(value, 4) for value in numbers])
