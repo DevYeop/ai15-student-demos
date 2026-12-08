@@ -19,3 +19,12 @@
 | [05 Self-RAG 답변 점검](step_05_check.py) | 근거 있음, 질문에 답하지 못함, 재검색 또는 보류 |
 
 01~03은 직접 따라 합니다. 04~05는 강사 시연용입니다. 05의 두 결과는 실습용 모의 판정입니다. API 키는 필요 없습니다.
+
+## 선택 · LangGraph 분기
+
+[06번](step_06_langgraph.py)은 문서 한 줄을 찾고 초안을 만든 뒤 검사 결과에 따라 답변하거나 보류합니다. 일반 배출 질문에는 장소 종류를 안내하고, 아파트 수거함 위치 질문에는 “자료에 없어요.”라고 답합니다.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install langgraph==1.2.25
+.\.venv\Scripts\python.exe -X utf8 -B -m examples.basics.step_06_langgraph
+```
