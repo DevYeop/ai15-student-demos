@@ -1,7 +1,7 @@
-import json
+"""키워드 순위와 벡터 순위를 합친 뒤 후보를 다시 평가합니다."""
+
 import sqlite3
 from collections import defaultdict
-from pathlib import Path
 
 import sqlite_vec
 from rank_bm25 import BM25Okapi
@@ -10,9 +10,9 @@ from models import embed, rerank
 from read_pdf import bigrams, read_chunks
 
 QUESTION = "종이팩 전용수거함이 없으면 우유팩은 어떻게 배출하나요?"
+# RRF로 합친 순위에서 8개만 골라 BGE로 다시 평가합니다.
 CANDIDATE_COUNT = 8
 RRF_K = 60
-OUTPUT = Path(__file__).with_name("ranking.json")
 
 
 def retrieve(query, *, question=None):
@@ -81,8 +81,6 @@ def main():
     first = chunks[reranked[0]]
     print("재정렬 1위 원문", f"(PDF {', '.join(map(str, first['pages']))}쪽)")
     print(first["text"])
-
-    OUTPUT.write_text(json.dumps(ranking, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":

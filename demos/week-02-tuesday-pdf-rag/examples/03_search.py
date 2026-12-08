@@ -2,6 +2,11 @@ import sqlite3
 
 import sqlite_vec
 
+if __package__:
+    from ._paths import DB_PATH
+else:
+    from _paths import DB_PATH
+
 from models import embed
 
 QUESTION = "튀김하고 남은 식용유는 어디에 버려요?"
@@ -13,7 +18,7 @@ MAX_DISTANCE = 0.150  # 이 실습에서 비교할 코사인 거리 상한입니
 def search(question, k=TOP_K, *, page=None):
     # 문서와 같은 E5를 쓰되 질문에는 query:를 붙입니다.
     vector = embed([f"query: {question}"])[0]
-    with sqlite3.connect("file:basics-vectors.sqlite3?mode=ro", uri=True) as db:
+    with sqlite3.connect(f"{DB_PATH.as_uri()}?mode=ro", uri=True) as db:
         db.enable_load_extension(True)
         sqlite_vec.load(db)
         db.enable_load_extension(False)

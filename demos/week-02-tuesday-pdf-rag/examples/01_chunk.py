@@ -1,5 +1,8 @@
 import pdfplumber
 
+if not __package__:
+    import _paths  # 파일을 직접 실행할 때 공통 모듈의 위치를 잡습니다.
+
 from models import embed
 from read_pdf import PDF
 
