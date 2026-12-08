@@ -1,26 +1,42 @@
 # PDF에서 근거 찾기
 
-2026년 12월 8일 화요일 실습입니다. 분리배출 기준표 한 파일에서 질문에 맞는 원문을 찾습니다. 키워드 검색과 의미 검색을 합친 순위와, 같은 후보를 모델로 다시 정렬한 순위를 비교합니다.
+2026년 12월 8일 화요일에는 “종이팩 전용수거함이 없으면 우유팩은 어떻게 배출하나요?” 한 질문으로 PDF 원문을 찾고 답변을 검사합니다.
 
 ## 준비
 
-Python 3.13과 Node.js 24를 사용합니다. 이 폴더에서 아래 명령을 실행하세요. Windows PowerShell 기준입니다.
+교육생의 필수 실습에는 Python 3.13과 PDF가 필요합니다. 이 폴더에서 아래 명령을 실행하세요. Windows PowerShell 기준입니다.
 
 ```powershell
 py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-npm.cmd ci
 curl.exe -fL 'https://www.law.go.kr/LSW/flDownload.do?flSeq=160907851' -o recycling.pdf
 Get-FileHash recycling.pdf -Algorithm SHA256
 ```
 
 PDF의 SHA-256은 `BF8ABF8D73F566D7E01AA3C4100EE8D5434E6F02F082B3B44AC96125BB4D57B2`입니다. 수업에서는 기후에너지환경부훈령 제18호(2026-01-01 시행) 별표 1을 사용합니다. [국가법령정보센터 · 훈령 본문](https://www.law.go.kr/LSW/admRulInfoR.do?admRulSeq=2100000272746) · [별표 1 PDF](https://www.law.go.kr/LSW/flDownload.do?flSeq=160907851)
 
-## 단계별 코드 실습
+강사의 검색 시연과 선택 실습에서 로컬 검색 모델을 실행할 때는 Node.js 24를 설치하고 같은 폴더에서 `npm.cmd ci`를 실행하세요.
 
-처음 실습하는 교육생은 [01~11 단계별 예제](examples/README.md)에서 한 파일씩 실행해 보세요. 01~09는 PDF 읽기부터 답변 검사와 재검색까지 이어집니다. 10·11은 Self-RAG와 Adaptive-RAG의 핵심 아이디어를 짧게 실습합니다. 예제는 모두 API 키 없이 실행합니다.
+## 필수 실습
 
-## 실행
+1. 교육생은 01을 실행해 PDF 1쪽을 읽고, 02를 실행해 종이팩 행이 청크 `1:2`로 묶이는 것을 확인합니다.
+2. 강사가 `search_pdf.py`를 한 번 실행합니다. 교육생은 재정렬 1위 원문인 PDF 1쪽에서 전용수거함이 없을 때의 배출 장소를 찾습니다.
+3. 교육생은 08을 실행합니다. 사람이 미리 적은 PDF 1쪽 발췌와 모의 판정이 나옵니다. 세척 안내는 원문에 있어 근거 충실도 `True`입니다. 배출 장소가 빠져 답변 관련성·유용성은 `False`입니다. 두 판정이 나온 이유를 설명해 보세요.
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 -B -m examples.step_01_read_page
+.\.venv\Scripts\python.exe -X utf8 -B -m examples.step_02_make_chunk
+# 강사 검색 시연 뒤 실행합니다.
+.\.venv\Scripts\python.exe -X utf8 -B -m examples.step_08_check_answer
+```
+
+[필수 예제의 확인할 출력](examples/README.md#필수-실습)
+
+## 선택 실습
+
+시간이 남으면 검색 알고리즘, 질문별 순위 비교, 구조화 출력, 재검색과 보류를 살펴봅니다. [선택 예제와 실행 명령](examples/README.md#선택-실습)
+
+### 실행
 
 ```powershell
 .\.venv\Scripts\python.exe -X utf8 read_pdf.py
@@ -38,13 +54,13 @@ PDF의 SHA-256은 `BF8ABF8D73F566D7E01AA3C4100EE8D5434E6F02F082B3B44AC96125BB4D5
 
 첫 검색에서는 Hugging Face에서 양자화 모델과 토크나이저 약 723 MB를 내려받아 `.models/`에 저장합니다. 다음 실행부터 같은 파일을 사용합니다. API 키가 필요 없고, PDF와 질문은 로컬에서 처리합니다. `models.py`가 입력을 준비하고 `infer.cjs`가 ONNX Runtime Web의 WASM으로 두 모델을 실행합니다.
 
-## 바꿔보기
+### 바꿔보기
 
 `search_pdf.py` 상단의 `QUESTION`을 바꾸고 다시 실행하세요. 재정렬 후 1위의 원문으로 질문에 답할 수 있는지 먼저 읽어보세요. 예를 들어 “우리 아파트 우유팩 수거함은 몇 동 앞에 있어요?”를 넣으면 배출 요령은 검색되지만 아파트 수거함의 위치는 문서에 없습니다.
 
 모델 설명은 [intfloat · E5](https://huggingface.co/intfloat/multilingual-e5-small)와 [BAAI · BGE](https://huggingface.co/BAAI/bge-reranker-v2-m3)를 참고하세요. BGE 점수는 해당 모델에서 후보를 정렬하는 값입니다. 점수를 확률로 해석하거나 BM25 점수와 직접 비교하지 않습니다.
 
-## 출처를 붙여 답변하고 검사하기
+### 출처를 붙여 답변하고 검사하기
 
 `answer_pdf.py`는 재정렬 상위 3개 청크에서 주장마다 PDF 쪽을 붙여 답변 초안을 만듭니다. 첫 번째 Claude 호출로 답변을 만든 뒤, 두 검사는 각각 별도 호출로 수행합니다.
 
@@ -65,17 +81,7 @@ PDF의 SHA-256은 `BF8ABF8D73F566D7E01AA3C4100EE8D5434E6F02F082B3B44AC96125BB4D5
 
 **Claude API 모드**에서는 `answer_pdf.py` 상단의 `QUESTION`부터 바꿔 보세요. 실제 응답·평가 결과·재검색어는 달라질 수 있습니다. 이 예제의 판정은 모델 판단이며 사람의 원문 대조를 대신하지 않습니다. [Anthropic · 구조화 출력](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
 
-## Self-RAG와 Adaptive-RAG 입문
-
-```powershell
-.\.venv\Scripts\python.exe -X utf8 -B -m examples.step_10_self_rag
-.\.venv\Scripts\python.exe -X utf8 -B -m examples.step_11_adaptive_rag
-```
-
-- [10 Self-RAG](examples/step_10_self_rag.py)는 정해 둔 조건으로 모의 초안을 검사합니다. 세척 안내는 원문에 있어 근거를 통과하지만 배출 장소가 빠져 관련성·유용성에서 실패합니다. 출력은 `다음 행동 · 재검색`입니다. 논문에서는 모델이 학습한 reflection tokens로 검색 필요성, 자료 관련성, 근거, 유용성을 나타냅니다. [Asai 외 · Self-RAG](https://arxiv.org/abs/2310.11511)
-- [11 Adaptive-RAG](examples/step_11_adaptive_rag.py)는 질문이 들어오면 검색 전에 규칙으로 경로를 고릅니다. 인사는 0회, 한 품목 규정은 1회, 두 품목 비교는 2회 검색합니다. 답변 검사 뒤 재검색은 09에서 다룹니다. 논문에서는 학습한 분류기가 질문 복잡도에 따라 검색 경로를 고릅니다. [Jeong 외 · Adaptive-RAG](https://aclanthology.org/2024.naacl-long.389/)
-
-## 검색 조사 14문항 다시 실행
+### 검색 조사 14문항 다시 실행
 
 ```powershell
 .\.venv\Scripts\python.exe -X utf8 benchmark_pdf.py
@@ -84,3 +90,7 @@ PDF의 SHA-256은 `BF8ABF8D73F566D7E01AA3C4100EE8D5434E6F02F082B3B44AC96125BB4D5
 [조사 실측 결과](benchmark_results.json)는 고정 질문 14개와 정답 청크, 네 방식의 순위와 상위 후보를 담습니다. 코드가 저장한 `benchmark_reproduced.json`과 대조할 수 있습니다. 근거가 있는 12문항에서 1위에 근거가 온 수는 BM25 8, E5 7, RRF 8, BGE 재정렬 10입니다. 근거가 없는 2문항은 이 집계에서 뺐습니다. 이 수치는 해당 PDF의 검색 순위만 평가합니다.
 
 조사는 재현을 위해 14개 질문을 문서와 한 번에 묶어 임베딩하고, 정규화 벡터의 내적으로 순위를 계산합니다. 한 질문씩 SQLite로 실행하는 실습과 일부 하위 후보 순서가 달라질 수 있습니다. BGE는 혼합 상위 8개만 받기 때문에 그 밖의 근거는 검색어를 먼저 바꿔야 다시 들어올 수 있습니다.
+
+## 다음 차시
+
+10 Self-RAG와 11 Adaptive-RAG의 실행법과 예상 출력은 [다음 차시 예제](examples/README.md#다음-차시)에 있습니다.
