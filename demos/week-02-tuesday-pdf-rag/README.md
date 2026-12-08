@@ -20,9 +20,9 @@ PDF 해시 `BF8ABF8D73F566D7E01AA3C4100EE8D5434E6F02F082B3B44AC96125BB4D57B2`. �
 
 ## 1~5단계
 
-**청크·임베딩 → DB 저장 → 벡터 검색 → 리랭크 → 답변 점검.** 01~03은 교육생 실습, 04~05는 강사 시연입니다. [파일별 명령과 출력](examples/basics/README.md)
+**임베딩 소개 → 청크·임베딩 → DB 저장 → 벡터 검색 → 상위 k개 원문 확인 → 리랭크 → 답변 점검.** 01~03은 교육생 실습, 04~05는 강사 시연입니다. [파일별 명령과 출력](examples/basics/README.md)
 
 ## 심화 예제
 
-- [혼합 검색과 재검색을 포함한 기존 단계별 코드](examples/README.md)
+- [혼합 검색과 재검색을 포함한 이전 실습 기록](https://github.com/DevYeop/ai15-student-demos/tree/54c7aa5/demos/week-02-tuesday-pdf-rag/examples)
 - [기존 전체 실습 설명과 14문항 검색 조사](https://github.com/DevYeop/ai15-student-demos/blob/9de53d4/demos/week-02-tuesday-pdf-rag/README.md)
