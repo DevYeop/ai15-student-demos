@@ -4,7 +4,7 @@ import sqlite_vec
 
 from models import embed
 
-QUESTION = "다 마신 우유팩은 전용 통이 안 보이면 어디에 버려요?"
+QUESTION = "튀김하고 남은 식용유는 어디에 버려요?"
 
 
 def search(question):
