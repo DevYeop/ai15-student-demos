@@ -1,4 +1,4 @@
-"""같은 벡터에 본문과 쪽 번호를 넣고 검색 범위를 좁힙니다."""
+"""포인트 payload에 본문·쪽 번호·문서 속성을 넣고 검색 범위를 좁힙니다."""
 
 from qdrant_client import models
 
@@ -10,9 +10,20 @@ def show_result(label, hits):
     for rank, hit in enumerate(hits, 1):
         payload = hit.payload
         pages = "·".join(map(str, payload["page"]))
-        print(f"{rank}위 {payload['chunk_id']} · PDF {pages}쪽 · "
-              f"{payload['access_level']} · 코사인 {hit.score:.3f}")
+        print(f"{rank}위 point {hit.id} · 청크 {payload['chunk_id']} · PDF {pages}쪽 · 코사인 {hit.score:.3f}")
+        print(f"payload | document_id={payload['document_id']} · access_level={payload['access_level']}")
         print(payload["text"])
+
+
+def change_access(client, document_id):
+    # 문서 등급을 바꾸려면 같은 document_id를 가진 포인트의 복사본을 모두 갱신합니다.
+    document = models.FieldCondition(key="document_id", match=models.MatchValue(value=document_id))
+    matching = models.Filter(must=[document])
+    client.set_payload(COLLECTION, {"access_level": "instructor"}, points=matching, wait=True)
+    instructor = models.FieldCondition(key="access_level", match=models.MatchValue(value="instructor"))
+    updated = client.count(COLLECTION, count_filter=models.Filter(must=[document, instructor])).count
+    assert updated == client.count(COLLECTION, count_filter=matching).count
+    print(f"문서 등급 변경 실습 | {document_id} 포인트 {updated}개에 instructor 저장")
 
 
 def main():
@@ -40,6 +51,7 @@ def main():
         hit.payload["chunk_id"] for hit in public_hits
     } == {"training-note"}
     print(f"\n가상 권한 실습 · PDF 8쪽 조건 {len(all_hits)}개 · public 조건 추가 {len(public_hits)}개")
+    change_access(client, hits[0].payload["document_id"])
 
 
 if __name__ == "__main__":
