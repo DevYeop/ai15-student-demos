@@ -1,4 +1,4 @@
-"""같은 PDF 8쪽을 두 방식으로 자르고 같은 질문으로 검색합니다."""
+"""PDF 청킹을 비교하고 짧은 글에서 주제가 바뀌는 곳을 찾습니다."""
 
 import numpy as np
 import pdfplumber
@@ -6,6 +6,12 @@ import pdfplumber
 from recycling import PDF, QUESTION, SIZE, infer, load_rows, query_vector
 
 WIDTH = 160
+SENTENCES = [
+    "튀김하고 남은 식용유는 식혀서 빈 병에 담아요.",
+    "폐식용유를 담은 병은 전용 수거함에 가져가요.",
+    "와이파이에 연결하려면 비밀번호를 입력해요.",
+    "와이파이 연결이 끊기면 공유기를 다시 켜요.",
+]
 
 
 def show_top(label, documents, question):
@@ -33,6 +39,15 @@ def main():
     print(QUESTION)
     show_top(f"고정 길이 {WIDTH}자", fixed_docs, question)
     show_top("표 행", row_docs, question)
+
+    # 주제가 한 번 바뀌는 예시입니다. 이웃한 문장끼리 얼마나 비슷한지 봅니다.
+    sentences = np.array(infer("e5", [f"passage: {text}" for text in SENTENCES]))
+    similarities = np.sum(sentences[:-1] * sentences[1:], axis=1)
+    boundary = int(np.argmin(similarities)) + 1
+    print("\n[의미 단위 · 문장 사이 유사도]", " / ".join(f"{score:.3f}" for score in similarities))
+    print(f"가장 낮은 유사도 · {boundary}번 문장 뒤에서 분할")
+    print("첫 청크 |", " ".join(SENTENCES[:boundary]))
+    print("둘째 청크 |", " ".join(SENTENCES[boundary:]))
 
 
 if __name__ == "__main__":

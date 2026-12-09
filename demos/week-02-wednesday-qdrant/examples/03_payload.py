@@ -1,4 +1,4 @@
-"""Qdrant에 청크를 넣고 벡터와 payload로 검색합니다."""
+"""같은 벡터에 본문과 쪽 번호를 넣고 검색 범위를 좁힙니다."""
 
 from qdrant_client import models
 
@@ -23,7 +23,7 @@ def main():
     print(f"{COLLECTION} 컬렉션에 포인트 {count}개 저장")
     print(QUESTION)
     hits = query_points(client, question, limit=3)
-    show_result("실제 PDF · 벡터 검색", hits)
+    show_result("실제 PDF · payload가 있는 벡터 검색", hits)
 
     # 이 메모는 수업용 가상 데이터입니다. 실제 PDF 43개는 모두 public입니다.
     fixture = ("training-note", "비공개 교육 예시용 메모", "8",
