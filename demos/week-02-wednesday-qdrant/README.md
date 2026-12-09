@@ -4,7 +4,7 @@
 
 ## 준비
 
-Python 3.13과 Node.js 24를 사용합니다. 터미널에서 `demos/week-02-wednesday-qdrant` 폴더를 연 뒤 처음 한 번만 수요일 가상환경을 만들고 패키지를 설치하세요.
+Python 3.13과 Node.js 24를 사용합니다. VS Code에서는 **파일 → 폴더 열기**로 `demos/week-02-wednesday-qdrant` 폴더를 여세요. 이 폴더에서 처음 한 번만 수요일 가상환경을 만들고 패키지를 설치합니다. `.venv`가 이미 있으면 패키지 설치 명령만 실행하세요.
 
 **PowerShell**
 
@@ -24,11 +24,17 @@ py -3.13 -m venv .venv
 
 화요일 폴더의 `recycling.pdf`, `.models/`와 Node.js 패키지를 함께 씁니다. 01-1~01-3은 PDF에서 청크와 벡터를 새로 만듭니다. 02~06은 화요일 `basics-vectors.sqlite3`을 읽기 전용으로 엽니다.
 
-화요일 자료가 아직 없다면 [화요일 실습 준비](../week-02-tuesday-pdf-rag/README.md#준비)에서 Node.js 패키지 설치와 PDF 다운로드를 따라 하세요. DB가 없다면 수요일 `.venv`를 활성화한 뒤 수요일 폴더에서 `python ../week-02-tuesday-pdf-rag/examples/02_store.py`를 실행합니다. E5와 BGE 파일은 없을 때 각각 처음 사용하는 예제에서 화요일 `.models/`로 내려받습니다.
+화요일 자료가 아직 없다면 [화요일 실습 준비](../week-02-tuesday-pdf-rag/README.md#준비)에서 Node.js 패키지 설치와 PDF 다운로드를 따라 하세요. DB가 없다면 아래 안내에 따라 수요일 `.venv`의 Python을 쓸 수 있게 한 뒤 수요일 폴더에서 `python ../week-02-tuesday-pdf-rag/examples/02_store.py`를 실행합니다. E5와 BGE 파일은 없을 때 각각 처음 사용하는 예제에서 화요일 `.models/`로 내려받습니다.
 
 ## 실행
 
-PowerShell에서는 `.\.venv\Scripts\Activate.ps1`, Git Bash에서는 `source .venv/Scripts/activate`로 수요일 `.venv`를 활성화하세요. Git Bash에서는 한글 출력을 위해 `export PYTHONUTF8=1`도 실행합니다. 수요일 `.venv`가 활성화되면 아래처럼 실행하세요.
+Windows의 VS Code에서 **터미널 → 새 터미널**을 엽니다. 이 폴더에서 새로 여는 Git Bash와 PowerShell은 `.venv`의 Python을 먼저 찾습니다. 프롬프트에 `(.venv)`가 없어도 `python -c "import sys; print(sys.executable)"`의 경로가 `week-02-wednesday-qdrant\.venv\Scripts\python.exe`로 끝나면 준비가 된 상태입니다.
+
+이미 열린 Git Bash 탭에서 이어서 실행하려면 수요일 폴더에서 `source .venv/Scripts/activate && export PYTHONUTF8=1`을 입력하세요. 탭이 `examples` 폴더에 있다면 `source ../.venv/Scripts/activate && export PYTHONUTF8=1`을 입력하고 `python 01-1_fixed.py`로 확인합니다.
+
+VS Code 밖에서는 수요일 폴더에서 가상환경을 켭니다. Git Bash에서는 `source .venv/Scripts/activate && export PYTHONUTF8=1`을, PowerShell에서는 `.\.venv\Scripts\Activate.ps1`을 실행하세요. PowerShell의 실행 정책 때문에 막히면 각 예제 명령의 `python` 자리에 `.\.venv\Scripts\python.exe`를 씁니다.
+
+수요일 폴더에서 예제 8개를 순서대로 실행하세요.
 
 ```text
 python examples/01-1_fixed.py
@@ -41,9 +47,7 @@ python examples/05_rrf.py
 python examples/06_rerank.py
 ```
 
-PowerShell에서 실행 정책 때문에 활성화가 막히면 `python` 대신 `.\.venv\Scripts\python.exe`를 써서 실행하세요.
-
-VS Code에서는 수요일 폴더를 열고 Microsoft의 **Python** 확장을 설치하세요. 명령 팔레트(`Ctrl+Shift+P`)에서 **Python: Select Interpreter**를 열어 `.venv\Scripts\python.exe`를 고릅니다. 탐색기의 `examples`에서 예제 파일을 열고 오른쪽 위 **Run Python File**을 누르면 터미널에 결과가 나옵니다.
+편집기에서 **Run Python File**로 실행하려면 Microsoft의 **Python** 확장을 설치하세요. 명령 팔레트(`Ctrl+Shift+P`)에서 **Python: Select Interpreter**를 열어 `.venv\Scripts\python.exe`를 고른 뒤 `examples`에서 예제 파일을 열고 오른쪽 위 **Run Python File**을 누릅니다.
 
 ## 콘솔에서 볼 결과
 
