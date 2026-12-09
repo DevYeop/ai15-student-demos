@@ -4,12 +4,17 @@ from recycling import QUESTION, bigrams, bm25_scores, load_rows
 
 
 def main():
-    ranking = bm25_scores(load_rows())
+    chunks = load_rows()
+    ranking = bm25_scores(chunks)
+    text_by_id = {chunk_id: text for chunk_id, text, _, _ in chunks}
     print(QUESTION)
     print("질문 조각 |", " · ".join(bigrams(QUESTION)))
     print(f"BM25 점수가 양수인 청크 {len(ranking)}개")
     for rank, (chunk_id, score) in enumerate(ranking, 1):
         print(f"{rank}위 {chunk_id} · BM25 {score:.3f}")
+        text = " ".join(text_by_id[chunk_id].split())
+        ellipsis = "…" if len(text) > 100 else ""
+        print(f"    {text[:100]}{ellipsis}")
 
 
 if __name__ == "__main__":
