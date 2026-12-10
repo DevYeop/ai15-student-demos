@@ -6,21 +6,20 @@
 
 ## 실행
 
-Python 3.13과 Node.js 24를 설치하고 화요일·목요일 폴더를 같은 `demos` 아래에 두세요. 목요일 폴더의 첫 PowerShell 창에서 실행합니다.
+Python 3.13과 Node.js 24를 설치하고 화요일·목요일 폴더를 같은 `demos` 아래에 두세요. 목요일 폴더에서 실행하면 PGlite, 질문 서버, Streamlit이 순서대로 켜집니다.
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\start-demo.ps1 -WithStreamlit
+powershell -NoProfile -ExecutionPolicy Bypass -File .\start-demo.ps1
 ```
 
-`127.0.0.1:8010`이 표시되면 두 번째 PowerShell 창에서 최종 예제를 실행하세요. 첫 실행에는 패키지와 모델을 내려받습니다.
+첫 실행에는 패키지와 모델을 내려받습니다. 터미널에 표시되는 [Streamlit 주소](http://127.0.0.1:8501)를 열고 두 계정으로 번갈아 로그인하세요. 실행한 창에서 `Ctrl+C`로 종료합니다.
 
-```powershell
-.\.venv\streamlit\Scripts\python.exe -X utf8 -m streamlit run 07_streamlit.py --server.address 127.0.0.1
-```
+| 역할 | 계정 | 비밀번호 |
+| --- | --- | --- |
+| 일반 직원 | `employee` | `employee-demo` |
+| 인사팀 | `hr` | `hr-demo` |
 
-브라우저에서 `employee / employee-demo`와 `hr / hr-demo`로 번갈아 로그인해 같은 질문을 검색하세요. 콘솔에서는 `.\.venv\Scripts\python.exe -X utf8 06_check.py --brief`로 비교할 수 있습니다. 각 창에서 `Ctrl+C`로 종료합니다.
-
-기본 포트가 사용 중이면 첫 명령에 `-DbPort 55438 -ApiPort 8011`을 추가하고, 두 번째 창에서 `$env:AI15_THU_API_PORT = '8011'`을 설정하세요.
+기본 포트가 사용 중이면 명령 끝에 `-DbPort 55438 -ApiPort 8011 -StreamlitPort 8502`를 붙이고 출력된 주소를 여세요.
 
 ## 코드에서 볼 부분
 
