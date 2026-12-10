@@ -2,45 +2,41 @@
 
 화요일 질문 **“튀김하고 남은 식용유는 어디에 버려요?”**를 그대로 씁니다. 공개 PDF 43개 청크는 화요일 SQLite에서 읽습니다. PostgreSQL에는 같은 E5 384차원 벡터와 가상의 강사 전용 공지 한 건을 넣습니다.
 
-## 화요일 데이터 준비
+수요일 Qdrant 예제에서는 검색 필터에 쓸 문서 등급을 각 포인트의 `payload`에 넣었습니다. 목요일에는 문서 등급을 `documents`에 한 번 저장하고, 벡터가 있는 `chunks`와 `document_id`로 `JOIN`합니다. 문서 등급 한 행을 바꾸면 다음 검색부터 그 문서의 청크 전체에 새 등급이 적용됩니다.
 
-두 요일 폴더를 같은 `demos` 아래에 둡니다. Windows PowerShell, Python 3.13, Node.js 24가 필요합니다. `demos`에서 시작하세요.
+교육생은 **PGlite**로 실습합니다. Node.js에서 PostgreSQL 엔진과 `pgvector`를 띄우므로 PostgreSQL이나 Docker를 따로 설치할 필요가 없습니다. [PGlite 소개](https://pglite.dev/docs/about)
+
+## Python과 화요일 데이터 준비
+
+두 요일 폴더를 같은 `demos` 아래에 둡니다. Windows PowerShell, Python 3.13, Node.js 24가 필요합니다. 먼저 `demos`에서 목요일 가상환경을 만드세요.
 
 ```powershell
-Set-Location week-02-tuesday-pdf-rag
+Set-Location week-02-thursday-pgvector
 py -3.13 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r ..\week-02-thursday-pgvector\requirements.txt
+$thuPython = (Resolve-Path '.\.venv\Scripts\python.exe').Path
+& $thuPython -m pip install -r requirements.txt
+```
+
+화요일에 공개 PDF와 SQLite를 이미 만들었다면 DB 실행으로 넘어가세요. 화요일 데이터가 없다면 같은 창에서 아래 명령을 실행하세요.
+
+```powershell
+Set-Location ..\week-02-tuesday-pdf-rag
 npm.cmd ci
 curl.exe -fL 'https://www.law.go.kr/LSW/flDownload.do?flSeq=160907851' -o recycling.pdf
 Get-FileHash recycling.pdf -Algorithm SHA256
-.\.venv\Scripts\python.exe examples\02_store.py
+& $thuPython examples\02_store.py
 Set-Location ..\week-02-thursday-pgvector
-$thuPython = (Resolve-Path '..\week-02-tuesday-pdf-rag\.venv\Scripts\python.exe').Path
 ```
 
-PDF SHA-256은 `BF8ABF8D73F566D7E01AA3C4100EE8D5434E6F02F082B3B44AC96125BB4D57B2`입니다. 화요일 단계가 끝났으면 PostgreSQL을 준비하세요. 새 가상 환경에서 시작할 때는 목요일 `requirements.txt`까지 설치해야 합니다. 첫 실행에는 화요일 폴더 `.models/`에 E5와 BGE 파일을 내려받습니다. LLM API 키 없이 실행합니다. [국가법령정보센터 · 공개 PDF](https://www.law.go.kr/LSW/flDownload.do?flSeq=160907851)
+PDF SHA-256은 `BF8ABF8D73F566D7E01AA3C4100EE8D5434E6F02F082B3B44AC96125BB4D57B2`입니다. 첫 실행에는 화요일 폴더 `.models/`에 E5와 BGE 파일을 내려받습니다. LLM API 키 없이 실행합니다. [국가법령정보센터 · 공개 PDF](https://www.law.go.kr/LSW/flDownload.do?flSeq=160907851)
 
-`py -3.13`이 설치된 Python을 찾지 못하면 `py -0p`로 목록을 확인하고, 목록의 Python 3.13 실행 파일 경로로 가상 환경을 만들 수 있습니다. 화요일에 가상 환경을 만들었다면 첫 단계는 건너뜁니다.
+`py -3.13`이 설치된 Python을 찾지 못하면 `py -0p`로 목록을 확인하세요. 목록에 표시되는 Python 3.13 실행 파일의 경로를 사용해 가상환경을 만들 수 있습니다.
 
-## PostgreSQL 준비
+## 실습 DB 실행
 
-이미 PostgreSQL에 pgvector가 있다면 **실습 전용 DB**를 만들고 해당 접속 문자열을 `AI15_THU_DATABASE_URL`에 넣으세요. 접속 계정은 `vector` 확장을 설치하거나 이미 설치된 확장을 사용하고 `ai15_thu` 스키마를 만들 수 있어야 합니다. `01_seed.py`를 다시 실행하면 이 스키마의 실습 테이블 두 개를 새로 채웁니다.
+PGlite 절차를 먼저 따라 하세요. 로컬 PostgreSQL이나 Docker 환경이 준비된 경우에는 해당 접속 주소를 사용할 수 있습니다. `01_seed.py`를 다시 실행하면 `ai15_thu`의 실습 테이블 두 개를 새로 채웁니다.
 
-### Docker로 준비할 때
-
-새 PowerShell 창에서 실행하세요. 첫 실행은 이미지를 내려받습니다. `Ctrl+C`로 끝내면 이 실습 컨테이너가 종료됩니다. [pgvector · Docker 이미지](https://github.com/pgvector/pgvector#docker)
-
-```powershell
-docker run --rm --name ai15-thursday-pgvector -p 127.0.0.1:55437:5432 --tmpfs /var/lib/postgresql/data -e POSTGRES_PASSWORD=ai15demo -e POSTGRES_DB=ai15 -e PGDATA=/var/lib/postgresql/data/pgdata pgvector/pgvector:1.0.0-pg17-bookworm
-```
-
-목요일 폴더가 열린 첫 창에 입력하세요.
-
-```powershell
-$env:AI15_THU_DATABASE_URL = 'postgresql://postgres:ai15demo@127.0.0.1:55437/ai15'
-```
-
-### Docker가 꺼져 있으면 PGlite로 준비
+### PGlite로 준비 · 교육생 기본 경로
 
 새 PowerShell 창에서 실행하세요. 메모리에 실습 전용 PostgreSQL WASM 엔진을 띄웁니다. 창을 닫으면 DB도 사라집니다. [PGlite · 소켓](https://pglite.dev/docs/pglite-socket) · [PGlite · pgvector](https://pglite.dev/extensions/#pgvector)
 
@@ -52,6 +48,20 @@ npx.cmd --yes --package=@electric-sql/pglite@0.6.3 --package=@electric-sql/pglit
 
 ```powershell
 $env:AI15_THU_DATABASE_URL = 'postgresql://postgres:postgres@127.0.0.1:55437/postgres?sslmode=disable'
+```
+
+### Docker로 준비할 때 · 선택
+
+새 PowerShell 창에서 실행하세요. 첫 실행은 이미지를 내려받습니다. `Ctrl+C`로 끝내면 이 실습 컨테이너가 종료됩니다. [pgvector · Docker 이미지](https://github.com/pgvector/pgvector#docker)
+
+```powershell
+docker run --rm --name ai15-thursday-pgvector -p 127.0.0.1:55437:5432 --tmpfs /var/lib/postgresql/data -e POSTGRES_PASSWORD=ai15demo -e POSTGRES_DB=ai15 -e PGDATA=/var/lib/postgresql/data/pgdata pgvector/pgvector:1.0.0-pg17-bookworm
+```
+
+목요일 폴더가 열린 첫 창에 입력하세요.
+
+```powershell
+$env:AI15_THU_DATABASE_URL = 'postgresql://postgres:ai15demo@127.0.0.1:55437/ai15'
 ```
 
 ## 01–02 같은 질문으로 DB 비교
@@ -69,6 +79,12 @@ $env:AI15_THU_DATABASE_URL = 'postgresql://postgres:postgres@127.0.0.1:55437/pos
 
 코사인 거리는 작을수록 가깝습니다. `02_compare.py`는 43개 공개 청크에서 상위 3개의 ID와 거리 오차를 확인합니다. [pgvector · 벡터 연산자](https://github.com/pgvector/pgvector#vector-operators)
 
+## 문서 권한 한 행을 바꾸면
+
+`01_seed.py`로 채운 실습 DB에서 아래 SQL을 순서대로 실행합니다. 공개 PDF의 문서 등급을 강사 전용으로 바꾸면 공개 검색 대상은 43개에서 0개가 됩니다. `ROLLBACK` 뒤에는 다시 43개입니다.
+
+변경 전, 변경 후, 롤백 후의 공개 청크 수를 차례로 확인하세요. [실행용 SQL](03_update_audience.sql)
+
 ## 03–06 로그인별 후보와 답변 비교
 
 첫 창에서 서버를 시작하세요. 종료할 때는 `Ctrl+C`를 누릅니다.
@@ -80,7 +96,7 @@ $env:AI15_THU_DATABASE_URL = 'postgresql://postgres:postgres@127.0.0.1:55437/pos
 다른 PowerShell 창에서 목요일 폴더를 열고 두 세션의 결과를 비교하세요.
 
 ```powershell
-$thuPython = (Resolve-Path '..\week-02-tuesday-pdf-rag\.venv\Scripts\python.exe').Path
+$thuPython = (Resolve-Path '.\.venv\Scripts\python.exe').Path
 $env:PYTHONIOENCODING = 'utf-8'
 & $thuPython 06_check.py
 ```
