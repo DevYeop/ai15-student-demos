@@ -1,17 +1,22 @@
 """두 역할이 받는 검색 결과와 답변 출처를 나란히 시연합니다."""
 
 import json
-import os
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 import streamlit as st
+from payroll_runtime import start_runtime
+
+
+@st.cache_resource
+def api_port():
+    # Streamlit이 화면을 다시 그려도 DB와 질문 서버는 한 번만 띄웁니다.
+    return start_runtime()
 
 
 def post(path, body, cookie=""):
-    port = int(os.environ.get("AI15_THU_API_PORT", "8010"))
     request = Request(
-        f"http://127.0.0.1:{port}/{path}", json.dumps(body).encode(),
+        f"http://127.0.0.1:{api_port()}/{path}", json.dumps(body).encode(),
         {"Content-Type": "application/json", "Cookie": cookie},
     )
     try:
@@ -20,12 +25,18 @@ def post(path, body, cookie=""):
     except HTTPError as error:
         st.error(json.load(error)["error"])
     except URLError:
-        st.error("실습 서버에 연결할 수 없어요. start-demo.ps1을 먼저 실행하세요.")
+        st.error("실습 서버에 연결할 수 없어요. Streamlit을 다시 실행하세요.")
     return None, ""
 
 
 st.set_page_config(page_title="연봉표 권한 검색")
 st.title("연봉표 권한 검색")
+try:
+    with st.spinner("실습용 PGlite와 질문 서버를 준비하는 중"):
+        api_port()
+except RuntimeError as error:
+    st.error(str(error))
+    st.stop()
 
 if "signed_in" not in st.session_state:
     st.caption("실습 계정 · employee / employee-demo · hr / hr-demo")
@@ -51,12 +62,12 @@ with st.form("ask"):
     submit = st.form_submit_button("검색", type="primary")
 if submit:
     with st.spinner("권한에 맞는 문서를 확인하는 중"):
-        result, _ = post("ask", {"question": question}, cookie)
+        result, _ = post("ask", {"question": question}, cookie)  # 로그인 쿠키와 질문을 같은 서버로 보냅니다.
     if result:
         st.caption("검색 후보 · " + (", ".join(result["합친 후보"]) or "없음"))
         st.subheader("답변")
         st.write(result["답변"])
         if result["출처 URL"]:
-            st.link_button(result["근거"], result["출처 URL"])
+            st.link_button(result["근거"], result["출처 URL"])  # 서버가 찾은 원문으로 연결합니다.
         elif result["근거"]:
             st.caption("근거 · " + result["근거"])

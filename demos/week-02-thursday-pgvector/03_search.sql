@@ -2,6 +2,7 @@ WITH allowed AS MATERIALIZED (
     SELECT c.id, c.body, d.title, c.terms, c.embedding
     FROM ai15_thu.chunks c JOIN ai15_thu.documents d ON d.id = c.document_id
     WHERE d.id IN ('guide', 'salary')
+      -- 권한을 먼저 적용하고 허용된 청크에만 순위를 매깁니다.
       AND (d.audience = 'public' OR %(role)s = 'hr')
 ), keyword_hits AS (
     SELECT id, cardinality(ARRAY(

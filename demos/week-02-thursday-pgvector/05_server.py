@@ -21,7 +21,7 @@ def session_role(headers):
     except CookieError:
         return None
     token = cookies.get("ai15_session")
-    user = SESSIONS.get(token.value) if token else None
+    user = SESSIONS.get(token.value) if token else None  # 서버가 발급한 토큰으로 로그인 계정을 찾습니다.
     return ACCOUNTS[user][1] if user in ACCOUNTS else None
 
 
@@ -82,7 +82,7 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(HTTPStatus.OK, {"user": user}, f"ai15_session={token}; Path=/; HttpOnly; SameSite=Strict")
             return
 
-        role = session_role(self.headers)
+        role = session_role(self.headers)  # 검색에 쓸 역할은 서버 세션에서 가져옵니다.
         if role is None:
             self.reply(HTTPStatus.UNAUTHORIZED, {"error": "먼저 로그인하세요."})
             return

@@ -26,7 +26,7 @@ SELECT * FROM visible_salary_chunks ORDER BY role, body;
 
 UPDATE salary_documents
 SET audience = 'public'
-WHERE id = 'salary';
+WHERE id = 'salary'; -- 이 문서를 가리키는 연봉 청크 3개가 새 권한을 읽습니다.
 
 SELECT * FROM visible_salary_chunks ORDER BY role, body;
 ROLLBACK;

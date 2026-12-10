@@ -25,13 +25,11 @@ CREATE TABLE IF NOT EXISTS ai15_thu.chunks (
 """
 
 
-def main():
-    parser = ArgumentParser()
-    parser.add_argument("--include-pdf", action="store_true", help="별도 DB 비교용 화요일 데이터도 넣습니다.")
-    args = parser.parse_args()
+def seed(*, include_pdf=False):
+    # 문서마다 권한 한 값만 저장하고, 각 청크는 문서 ID를 가리킵니다.
     documents = [("guide", "일반 인사 안내", "public"), ("salary", SALARY_TITLE, "hr")]
     rows = []
-    if args.include_pdf:
+    if include_pdf:
         with closing(open_tuesday()) as sqlite:
             public_rows = sqlite.execute("SELECT id, text, pages, vector FROM chunks ORDER BY id").fetchall()
         if len(public_rows) != 43 or any(len(blob) != 384 * 4 for _, _, _, blob in public_rows):
@@ -64,4 +62,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = ArgumentParser()
+    parser.add_argument("--include-pdf", action="store_true", help="별도 DB 비교용 화요일 데이터도 넣습니다.")
+    seed(include_pdf=parser.parse_args().include_pdf)

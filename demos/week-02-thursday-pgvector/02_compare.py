@@ -1,3 +1,5 @@
+"""같은 벡터의 거리 결과를 SQLite+sqlite-vec와 pgvector에서 검산합니다."""
+
 from contextlib import closing
 
 from common import QUESTION, embed, open_postgres, open_tuesday, vector_literal

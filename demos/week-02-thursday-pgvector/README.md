@@ -6,30 +6,33 @@
 
 ## 실행
 
-Python 3.13과 Node.js 24를 설치하고 화요일·목요일 폴더를 같은 `demos` 아래에 두세요. 목요일 폴더에서 실행하면 PGlite, 질문 서버, Streamlit이 순서대로 켜집니다.
+Python 3.13과 Node.js 24를 설치하고 화요일·목요일 폴더를 같은 `demos` 아래에 두세요. 목요일 폴더의 가상환경에서 처음 한 번 패키지를 설치합니다.
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\start-demo.ps1
+```shell
+python -m pip install -r requirements.txt
 ```
 
-첫 실행에는 패키지와 모델을 내려받습니다. 터미널에 표시되는 [Streamlit 주소](http://127.0.0.1:8501)를 열고 두 계정으로 번갈아 로그인하세요. 실행한 창에서 `Ctrl+C`로 종료합니다.
+이후 맥 터미널과 Windows PowerShell에서 같은 명령으로 실행합니다. 첫 실행에는 Node 패키지와 모델을 내려받고, 화면을 열면 PGlite와 질문 서버를 함께 준비합니다.
+
+```shell
+streamlit run 07_streamlit.py
+```
 
 | 역할 | 계정 | 비밀번호 |
 | --- | --- | --- |
 | 일반 직원 | `employee` | `employee-demo` |
 | 인사팀 | `hr` | `hr-demo` |
 
-기본 포트가 사용 중이면 명령 끝에 `-DbPort 55438 -ApiPort 8011 -StreamlitPort 8502`를 붙이고 출력된 주소를 여세요.
-
 ## 코드에서 볼 부분
 
 | 코드 | 확인할 내용 |
 | --- | --- |
-| [01_seed.py](01_seed.py) | CSV를 읽고 일반 안내는 공개, 연봉표는 인사팀 전용으로 저장합니다. |
-| [05_server.py](05_server.py) | 서버가 로그인 세션으로 직원과 인사팀을 구분합니다. |
-| [03_search.sql](03_search.sql) | 문서 권한을 `JOIN`으로 읽고, 허용된 청크만 검색합니다. |
-| [04_graph.py](04_graph.py) | 질문에 답할 근거가 있으면 출처가 딸린 답변을 만들고, 부족하면 보류합니다. |
-| [07_streamlit.py](07_streamlit.py) | 검색 후보, 답변, 공식 봉급표 링크를 확인합니다. |
+| [payroll_runtime.py](payroll_runtime.py) · [01_seed.py](01_seed.py) | Streamlit이 PGlite를 시작하고 CSV를 읽어 문서와 벡터를 저장한 뒤 질문 서버를 켭니다. |
+| [05_server.py](05_server.py) | `session_role()`이 쿠키의 세션 토큰으로 계정을 찾아 서버 역할표를 읽습니다. |
+| [03_search.sql](03_search.sql) | `allowed`가 `JOIN`과 역할 조건으로 허용 목록을 만듭니다. 키워드와 벡터 검색은 이 목록에서 후보를 뽑습니다. |
+| [04_graph.py](04_graph.py) | `qualify`가 질문에 답할 청크를 확인합니다. 조건 분기가 BGE 리랭크 또는 `hold`로 연결합니다. |
+| [07_streamlit.py](07_streamlit.py) | `post("ask", …)`로 질문을 보내고, 서버가 돌려준 답변과 원문 링크를 표시합니다. |
+| [03_salary_access.sql](03_salary_access.sql) | `UPDATE`로 연봉표의 문서 권한 한 행을 바꾸고, 직원이 볼 수 있는 후보 수를 비교합니다. |
 
 ```mermaid
 flowchart LR
@@ -38,4 +41,4 @@ flowchart LR
     S -->|인사팀| R["연봉표도 검색"] --> A["25,596,000원 · 원문 링크"]
 ```
 
-[03_salary_access.sql](03_salary_access.sql)은 권한 규칙만 따로 확인하는 예제입니다. 연봉표를 Qdrant처럼 포인트마다 권한을 복제해 저장하면 포인트 세 개를 일괄 갱신합니다. PostgreSQL+pgvector에서는 문서 권한 한 행을 바꿉니다.
+[03_salary_access.sql](03_salary_access.sql)은 권한 규칙만 따로 확인하는 예제입니다. 분리형은 SQLite에 문서·권한, Qdrant에 벡터를 둡니다. 빠르게 필터링하려고 Qdrant payload에 권한을 복제하면 포인트 세 개도 갱신합니다. PostgreSQL+pgvector에서는 문서 권한 한 행을 바꾸고 검색할 때 JOIN으로 읽습니다.

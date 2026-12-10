@@ -25,7 +25,7 @@ class State(TypedDict, total=False):
 def search(state):
     question = state["question"]
     query, = embed([f"query: {question}"])
-    params = {"role": state["role"], "terms": terms(question), "query": vector_literal(query)}
+    params = {"role": state["role"], "terms": terms(question), "query": vector_literal(query)}  # 서버가 확인한 역할입니다.
     with open_postgres() as db:
         candidates = db.execute(SEARCH_SQL, params).fetchall()
     return {"candidates": candidates, "fused": candidates[:8]}
@@ -78,6 +78,7 @@ for node in (search, qualify, rank, draft, evaluate, hold):
     graph.add_node(node.__name__, node)
 graph.add_edge(START, "search")
 graph.add_edge("search", "qualify")
+# 질문에 답할 청크가 검색 후보에 있을 때만 BGE로 다시 채점합니다.
 graph.add_conditional_edges("qualify", lambda s: "rank" if s["eligible"] else "hold", ["rank", "hold"])
 graph.add_conditional_edges("rank", lambda s: "draft" if answer_source(s) else "hold", ["draft", "hold"])
 graph.add_edge("draft", "evaluate")

@@ -2,6 +2,7 @@ import csv
 import json
 import os
 from pathlib import Path
+import re
 import sqlite3
 import struct
 import sys
@@ -14,7 +15,6 @@ TUESDAY = Path(__file__).resolve().parents[1] / "week-02-tuesday-pdf-rag"
 sys.path.insert(0, str(TUESDAY))
 
 from models import embed, rerank
-from read_pdf import bigrams
 
 QUESTION = "튀김하고 남은 식용유는 어디에 버려요?"
 PAYROLL_QUESTION = "9급 1호봉의 연 기본급은 얼마예요?"
@@ -37,7 +37,8 @@ def salary_line(step, monthly_base):
 
 
 def terms(text):
-    return sorted(set(bigrams(text)))
+    letters = "".join(re.findall(r"[가-힣A-Za-z0-9]+", text.lower()))
+    return sorted({letters[index:index + 2] for index in range(len(letters) - 1)})
 
 
 def vector_literal(blob):
