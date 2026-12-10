@@ -1,12 +1,14 @@
 import argparse
 import json
+import os
 from http.client import HTTPConnection
 
 from common import LAB_QUESTION, PRIVATE_ID, QUESTION, UNKNOWN
 
 
 def post(path, body, cookie=""):
-    connection = HTTPConnection("127.0.0.1", 8010, timeout=120)
+    port = int(os.environ.get("AI15_THU_API_PORT", "8010"))
+    connection = HTTPConnection("127.0.0.1", port, timeout=120)
     try:
         headers = {"Content-Type": "application/json"}
         if cookie:

@@ -6,7 +6,48 @@
 
 교육생은 **PGlite**로 실습합니다. Node.js에서 PostgreSQL 엔진과 `pgvector`를 띄우므로 PostgreSQL이나 Docker를 따로 설치할 필요가 없습니다. [PGlite 소개](https://pglite.dev/docs/about)
 
-## Python과 화요일 데이터 준비
+## 한 번에 실행
+
+Python 3.13과 Node.js 24를 설치하고 화요일·목요일 폴더를 같은 `demos` 아래에 두세요. 목요일 폴더에서 아래 명령을 실행합니다.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\start-demo.ps1
+```
+
+첫 실행에는 필요한 패키지와 모델을 내려받습니다. 화요일 SQLite가 없으면 공식 PDF를 받아 만듭니다. PGlite가 시작되면 실습 데이터를 채우고 검색 비교 결과를 출력한 뒤 질문 서버를 띄웁니다. `127.0.0.1:8010`이 표시되면 다른 PowerShell 창에서 아래 명령을 실행하세요.
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 06_check.py --brief
+```
+
+첫 창에서 `Ctrl+C`를 누르면 질문 서버와 PGlite가 종료됩니다. 기본 포트를 이미 사용 중이면 시작 명령에 `-DbPort 55438 -ApiPort 8011`처럼 빈 포트 두 개를 지정하세요. 이때 검사 창에서도 `$env:AI15_THU_API_PORT = '8011'`을 설정합니다.
+
+## 코드 읽는 순서
+
+```mermaid
+flowchart TD
+    Setup["start-demo.ps1 · PGlite 실행"] --> Seed["01_seed.py · 문서 권한과 벡터 저장"]
+    Seed --> Compare["02_compare.py · 같은 벡터로 상위 3개 비교"]
+    Compare --> Update["03_update_audience.sql · 권한 한 행 변경: 43 → 0 → 43"]
+    Update --> Session["05_server.py · 로그인 세션에서 역할 확인"]
+    Session --> Search["03_search.sql · 허용된 청크만 검색"]
+    Search --> Graph["04_graph.py · 근거 확인, 리랭크, 답변 검사"]
+    Graph -->|통과| Answer["출처를 붙여 답변"]
+    Graph -->|근거 부족 또는 검사 실패| Hold["답변 보류"]
+    Check["06_check.py · 같은 질문을 두 계정으로 보내기"] -.-> Session
+```
+
+| 파일 | 수업에서 보여줄 부분 |
+| --- | --- |
+| `01_seed.py` | 권한은 `documents`에 두고, 청크의 `document_id`가 그 문서를 가리킵니다. |
+| `02_compare.py` | `embedding <=> …`는 코사인 거리입니다. 값이 작은 청크부터 출력합니다. |
+| `03_update_audience.sql` | `UPDATE` 한 행으로 공개 청크 43개가 0개가 됩니다. `ROLLBACK`하면 43개로 돌아옵니다. |
+| `03_search.sql` | `JOIN`으로 문서 등급을 읽은 뒤 `WHERE`에서 보이는 문서를 고릅니다. 키워드·벡터 검색이 그 목록을 씁니다. |
+| `05_server.py` | `session_role`에서 로그인 세션을 읽어 서버가 확인한 역할을 검색에 넘깁니다. |
+| `04_graph.py` | 근거가 충분하면 BGE 리랭크와 고정 초안 검사로 넘어갑니다. 근거가 없거나 검사에 실패하면 `hold`로 갑니다. |
+| `06_check.py` | 같은 실습실 질문을 교육생과 강사 계정으로 보냅니다. 교육생은 보류, 강사는 가상 공지를 인용합니다. |
+
+## 수동 설치 · Python과 화요일 데이터
 
 두 요일 폴더를 같은 `demos` 아래에 둡니다. Windows PowerShell, Python 3.13, Node.js 24가 필요합니다. 먼저 `demos`에서 목요일 가상환경을 만드세요.
 
@@ -87,7 +128,7 @@ $env:AI15_THU_DATABASE_URL = 'postgresql://postgres:ai15demo@127.0.0.1:55437/ai1
 
 ## 03–06 로그인별 후보와 답변 비교
 
-첫 창에서 서버를 시작하세요. 종료할 때는 `Ctrl+C`를 누릅니다.
+수동으로 DB를 준비했다면 첫 창에서 서버를 시작하세요. 종료할 때는 `Ctrl+C`를 누릅니다.
 
 ```powershell
 & $thuPython 05_server.py
@@ -112,7 +153,7 @@ $env:PYTHONIOENCODING = 'utf-8'
 
 ## 막혔을 때
 
-- `No module named 'psycopg'` 또는 `langgraph`가 보이면 화요일 가상 환경에서 목요일 `requirements.txt`를 설치하세요.
+- `No module named 'psycopg'` 또는 `langgraph`가 보이면 목요일 `.venv`에서 `requirements.txt`를 설치하세요.
 - `no such table: chunks`가 보이면 화요일 `examples\02_store.py`를 먼저 실행하세요. 기본 SQLite 경로를 바꿨다면 `AI15_THU_SQLITE`에 절대 경로를 적으세요.
 - `connection refused`나 시간 초과가 뜨면 DB 창이 열려 있고 주소와 포트가 일치하는지 확인하세요. PGlite를 다시 켜면 `01_seed.py`부터 실행해야 합니다.
 - 비교 프로그램은 SQLite를 읽기 전용으로 엽니다. 가상 계정과 로컬 HTTP는 수업 환경 전용입니다.

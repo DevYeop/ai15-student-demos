@@ -1,4 +1,5 @@
 import json
+import os
 from http import HTTPStatus
 from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -92,6 +93,10 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    print(f"127.0.0.1:8010 | 질문 예시: {QUESTION}", flush=True)
-    with HTTPServer(("127.0.0.1", 8010), Handler) as server:
-        server.serve_forever()
+    port = int(os.environ.get("AI15_THU_API_PORT", "8010"))
+    with HTTPServer(("127.0.0.1", port), Handler) as server:
+        print(f"127.0.0.1:{port} | 질문 예시: {QUESTION}", flush=True)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
