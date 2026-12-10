@@ -3,17 +3,10 @@ from typing import TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
-from common import PRIVATE_ID, embed, open_postgres, rerank, terms, vector_literal
+from common import GUIDE_ID, GUIDE_QUESTION, PAYROLL_QUESTION, embed, open_postgres, rerank, terms, vector_literal
 
 SEARCH_SQL = Path(__file__).with_name("03_search.sql").read_text(encoding="utf-8")
-APPROVED = {
-    "8:8": "이물질이 섞이지 않게 모아 지자체 또는 민간 재활용사업자가 마련한 수거장소, 전용수거함 등에 배출",
-    PRIVATE_ID: "실습실에서 사용한 식용유는 식힌 뒤 밀폐 용기에 담아 준비실 A의 녹색 전용수거함에 넣어요.",
-}
-NEEDED = {
-    "8:8": ("수거장소", "전용수거함"),
-    PRIVATE_ID: ("준비실 A", "전용수거함"),
-}
+SOURCE_BY_QUESTION = {GUIDE_QUESTION: GUIDE_ID, PAYROLL_QUESTION: "salary:1"}
 
 
 class State(TypedDict, total=False):
@@ -40,12 +33,8 @@ def search(state):
 
 def qualify(state):
     # ponytail: 수업 질문의 범위만 문자열로 판정합니다. 다양한 질문에는 별도 평가가 필요합니다.
-    question = state["question"]
-    supported = ("식용유" in question and any(word in question for word in ("어디", "버려", "배출"))
-                 and not any(word in question for word in ("아파트", "몇 동", "주소", "시간")))
-    permitted_sources = (PRIVATE_ID,) if "실습실" in question else APPROVED
-    eligible = [row for row in state["fused"]
-                if supported and row["id"] in permitted_sources and APPROVED[row["id"]] in row["body"]]
+    source_id = SOURCE_BY_QUESTION.get(state["question"])
+    eligible = [row for row in state["fused"] if row["id"] == source_id]
     return {"eligible": eligible}
 
 
@@ -66,8 +55,7 @@ def answer_source(state):
 def draft(state):
     # 수업용 고정 초안입니다. 실제 답변 생성 API는 호출하지 않습니다.
     source = answer_source(state)
-    citation = f"공개 PDF {source['pages']}쪽" if source["pages"] else "[가상] AI 실습실 공지"
-    return {"drafted": True, "answer": APPROVED[source["id"]], "citation": citation}
+    return {"drafted": True, "answer": source["body"], "citation": source["title"]}
 
 
 def evaluate(state):
@@ -76,7 +64,7 @@ def evaluate(state):
     checks = {
         "청크 관련성": source is not None,
         "근거 충실도": bool(source and answer and answer in source["body"]),
-        "답변 충족도": bool(source and all(word in answer for word in NEEDED[source["id"]])),
+        "답변 충족도": bool(source and source["id"] == SOURCE_BY_QUESTION.get(state["question"])),
     }
     return {"evaluation": checks}
 

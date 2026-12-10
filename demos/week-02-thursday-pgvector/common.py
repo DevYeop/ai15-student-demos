@@ -1,3 +1,4 @@
+import csv
 import json
 import os
 from pathlib import Path
@@ -16,10 +17,23 @@ from models import embed, rerank
 from read_pdf import bigrams
 
 QUESTION = "튀김하고 남은 식용유는 어디에 버려요?"
-LAB_QUESTION = "AI 실습실에서 튀김하고 남은 식용유는 어디에 버려요?"
-UNKNOWN = "우리 아파트 식용유 수거함은 몇 동 앞에 있어요?"
-PRIVATE_ID = "lab:oil"
+PAYROLL_QUESTION = "9급 1호봉의 연 기본급은 얼마예요?"
+GUIDE_QUESTION = "보수 관련 문의는 어디에 하나요?"
+UNKNOWN = "9급 1호봉의 실제 실수령액은 얼마예요?"
+GUIDE_ID = "guide:contact"
+GUIDE_ANSWER = "보수 관련 문의는 인사팀에 접수합니다."
+SALARY_TITLE = "2026년 9급 연 기본급표"
+SALARY_URL = "https://www.mpm.go.kr/mpm/info/resultPay/bizSalary/2026/"
 DIMENSIONS = 384
+
+
+def load_salary_rows():
+    with Path(__file__).with_name("salary_schedule.csv").open(encoding="utf-8", newline="") as source:
+        return [(int(row["step"]), int(row["monthly_base_won"])) for row in csv.DictReader(source)]
+
+
+def salary_line(step, monthly_base):
+    return f"9급 {step}호봉 연 기본급(월봉급 × 12)은 {monthly_base * 12:,}원입니다."
 
 
 def terms(text):

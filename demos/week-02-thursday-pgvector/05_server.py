@@ -6,11 +6,11 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from importlib import import_module
 from secrets import token_urlsafe
 
-from common import QUESTION
+from common import PAYROLL_QUESTION, SALARY_TITLE, SALARY_URL
 
 graph = import_module("04_graph").app
 # 가상 계정과 가상 비밀번호입니다. 서버의 역할표는 요청 본문이나 쿠키에 저장하지 않습니다.
-ACCOUNTS = {"learner": ("learner-demo", "public"), "instructor": ("instructor-demo", "instructor")}
+ACCOUNTS = {"employee": ("employee-demo", "employee"), "hr": ("hr-demo", "hr")}
 SESSIONS = {}
 
 
@@ -41,6 +41,7 @@ def respond_to_question(question, role):
         "문자열 기준 평가": state.get("evaluation"),
         "답변": state["answer"],
         "근거": state["citation"],
+        "출처 URL": SALARY_URL if state["citation"] == SALARY_TITLE else "",
     }
 
 
@@ -95,7 +96,7 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     port = int(os.environ.get("AI15_THU_API_PORT", "8010"))
     with HTTPServer(("127.0.0.1", port), Handler) as server:
-        print(f"127.0.0.1:{port} | 질문 예시: {QUESTION}", flush=True)
+        print(f"127.0.0.1:{port} | 질문 예시: {PAYROLL_QUESTION}", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:
