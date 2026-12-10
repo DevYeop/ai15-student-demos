@@ -25,11 +25,13 @@ streamlit run 07_streamlit.py
 
 ## 코드에서 볼 부분
 
+서버 세션에서 역할 확인 → 문서 메타데이터로 검색 범위 분기 → 키워드·벡터 후보를 RRF로 통합 → 근거가 있으면 BGE로 재정렬 → 답변과 출처 또는 보류.
+
 | 코드 | 확인할 내용 |
 | --- | --- |
 | [payroll_runtime.py](payroll_runtime.py) · [01_seed.py](01_seed.py) | Streamlit이 PGlite를 시작하고 CSV를 읽어 문서와 벡터를 저장한 뒤 질문 서버를 켭니다. |
 | [05_server.py](05_server.py) | `session_role()`이 쿠키의 세션 토큰으로 계정을 찾아 서버 역할표를 읽습니다. |
-| [03_search.sql](03_search.sql) | `allowed`가 `JOIN`과 역할 조건으로 허용 목록을 만듭니다. 키워드와 벡터 검색은 이 목록에서 후보를 뽑습니다. |
+| [03_search.sql](03_search.sql) | `allowed`가 `JOIN`과 역할 조건으로 허용 목록을 만듭니다. 키워드와 벡터 검색은 이 목록에서 후보를 뽑고 RRF로 순위를 합칩니다. |
 | [04_graph.py](04_graph.py) | `qualify`가 질문에 답할 청크를 확인합니다. 조건 분기가 BGE 리랭크 또는 `hold`로 연결합니다. |
 | [07_streamlit.py](07_streamlit.py) | `post("ask", …)`로 질문을 보내고, 서버가 돌려준 답변과 원문 링크를 표시합니다. |
 | [03_salary_access.sql](03_salary_access.sql) | `UPDATE`로 연봉표의 문서 권한 한 행을 바꾸고, 직원이 볼 수 있는 후보 수를 비교합니다. |
@@ -41,4 +43,4 @@ flowchart LR
     S -->|인사팀| R["연봉표도 검색"] --> A["25,596,000원 · 원문 링크"]
 ```
 
-[03_salary_access.sql](03_salary_access.sql)은 권한 규칙만 따로 확인하는 예제입니다. 분리형은 SQLite에 문서·권한, Qdrant에 벡터를 둡니다. 빠르게 필터링하려고 Qdrant payload에 권한을 복제하면 포인트 세 개도 갱신합니다. PostgreSQL+pgvector에서는 문서 권한 한 행을 바꾸고 검색할 때 JOIN으로 읽습니다.
+[03_salary_access.sql](03_salary_access.sql)은 권한 규칙만 따로 확인하는 예제입니다. 분리형은 SQLite에 문서·권한, Qdrant에 벡터를 둡니다. 벡터 검색을 별도로 확장하기 쉽고, payload에 권한을 복제하면 문서 등급 변경 때 해당 포인트도 갱신해야 합니다. PostgreSQL+pgvector는 문서 권한 한 행을 바꾸고 JOIN으로 읽지만, 벡터 검색과 다른 DB 작업이 자원을 함께 사용합니다.

@@ -40,6 +40,7 @@ def qualify(state):
 
 def rank(state):
     candidates = state["fused"]
+    # BGE는 RRF 후보의 순위 대신 질문과 각 청크 본문을 읽고 점수를 매깁니다.
     pairs = [(state["question"], row["body"]) for row in candidates]
     scores = zip(candidates, rerank(pairs), strict=True)
     scored = [dict(row, bge=float(score)) for row, score in scores]
