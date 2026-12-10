@@ -2,7 +2,7 @@
 
 화요일 질문 **“튀김하고 남은 식용유는 어디에 버려요?”**를 그대로 씁니다. 공개 PDF 43개 청크는 화요일 SQLite에서 읽습니다. PostgreSQL에는 같은 E5 384차원 벡터와 가상의 강사 전용 공지 한 건을 넣습니다.
 
-수요일 Qdrant 예제에서는 검색 필터에 쓸 문서 등급을 각 포인트의 `payload`에 넣었습니다. 목요일에는 문서 등급을 `documents`에 한 번 저장하고, 벡터가 있는 `chunks`와 `document_id`로 `JOIN`합니다. 문서 등급 한 행을 바꾸면 다음 검색부터 그 문서의 청크 전체에 새 등급이 적용됩니다.
+권한 시연에서는 **일반 인사 안내와 연봉 테이블**을 비교합니다. 수요일처럼 독립형 Qdrant의 포인트마다 등급을 넣으면 연봉 테이블의 세 포인트를 일괄 갱신합니다. PostgreSQL+pgvector에서는 문서 등급 한 행을 고치고, 검색할 때 `JOIN`으로 새 등급을 읽습니다.
 
 교육생은 **PGlite**로 실습합니다. Node.js에서 PostgreSQL 엔진과 `pgvector`를 띄우므로 PostgreSQL이나 Docker를 따로 설치할 필요가 없습니다. [PGlite 소개](https://pglite.dev/docs/about)
 
@@ -27,8 +27,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\start-demo.ps1
 ```mermaid
 flowchart TD
     Setup["start-demo.ps1 · PGlite 실행"] --> Seed["01_seed.py · 문서 권한과 벡터 저장"]
-    Seed --> Compare["02_compare.py · 같은 벡터로 상위 3개 비교"]
-    Compare --> Update["03_update_audience.sql · 권한 한 행 변경: 43 → 0 → 43"]
+    Seed --> Compare["02_compare.py · 같은 벡터로 검색 결과 확인"]
+    Compare --> Update["03_salary_access.sql · 일반 안내와 인사팀 연봉표"]
     Update --> Session["05_server.py · 로그인 세션에서 역할 확인"]
     Session --> Search["03_search.sql · 허용된 청크만 검색"]
     Search --> Graph["04_graph.py · 근거 확인, 리랭크, 답변 검사"]
@@ -41,7 +41,7 @@ flowchart TD
 | --- | --- |
 | `01_seed.py` | 권한은 `documents`에 두고, 청크의 `document_id`가 그 문서를 가리킵니다. |
 | `02_compare.py` | `embedding <=> …`는 코사인 거리입니다. 값이 작은 청크부터 출력합니다. |
-| `03_update_audience.sql` | `UPDATE` 한 행으로 공개 청크 43개가 0개가 됩니다. `ROLLBACK`하면 43개로 돌아옵니다. |
+| `03_salary_access.sql` | 직원은 안내 1건, 인사팀은 안내와 연봉 행 4건을 봅니다. 권한 한 행을 바꾸면 직원도 4건을 봅니다. |
 | `03_search.sql` | `JOIN`으로 문서 등급을 읽은 뒤 `WHERE`에서 보이는 문서를 고릅니다. 키워드·벡터 검색이 그 목록을 씁니다. |
 | `05_server.py` | `session_role`에서 로그인 세션을 읽어 서버가 확인한 역할을 검색에 넘깁니다. |
 | `04_graph.py` | 근거가 충분하면 BGE 리랭크와 고정 초안 검사로 넘어갑니다. 근거가 없거나 검사에 실패하면 `hold`로 갑니다. |
@@ -120,7 +120,15 @@ $env:AI15_THU_DATABASE_URL = 'postgresql://postgres:ai15demo@127.0.0.1:55437/ai1
 
 코사인 거리는 작을수록 가깝습니다. `02_compare.py`는 43개 공개 청크에서 상위 3개의 ID와 거리 오차를 확인합니다. [pgvector · 벡터 연산자](https://github.com/pgvector/pgvector#vector-operators)
 
-## 문서 권한 한 행을 바꾸면
+## 일반 인사 안내와 연봉 테이블
+
+일반 직원은 인사 안내 한 건을 읽고, 인사팀은 연봉 행 세 개도 함께 읽습니다. 연봉 행은 공개 봉급표의 2026년 일반직 9급 1~3호봉을 가져와 월봉급의 12배로 계산했습니다. 실습에서는 이 표를 인사팀 전용으로 가정합니다. [실행용 SQL](03_salary_access.sql) · [인사혁신처 · 2026년 봉급표](https://www.mpm.go.kr/mpm/info/resultPay/bizSalary/2026/)
+
+연봉 문서의 등급을 한 행 변경하면 직원 조회가 **1건 → 4건**으로 바뀝니다. 포인트에 권한 값을 복제한 독립형 Qdrant 설계는 해당 포인트 3개를 일괄 갱신합니다. 문서 권한을 정규화하면 관리할 복사본이 줄어듭니다.
+
+Harper 4.0.0의 이용권 데이터 실험에서 보고된 쓰기 처리량은 정규화 13,000레코드/초, 반정규화 1,100레코드/초였습니다. [Harper · 정규화 벤치마크](https://www.harper.fast/resources/normalized-vs-denormalized-lookup-speed-comparison)
+
+## 분리배출 데이터로 권한 행 갱신 복습
 
 `01_seed.py`로 채운 실습 DB에서 아래 SQL을 순서대로 실행합니다. 공개 PDF의 문서 등급을 강사 전용으로 바꾸면 공개 검색 대상은 43개에서 0개가 됩니다. `ROLLBACK` 뒤에는 다시 43개입니다.
 
