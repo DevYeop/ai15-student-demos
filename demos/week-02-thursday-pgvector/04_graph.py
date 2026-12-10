@@ -86,3 +86,20 @@ graph.add_edge("draft", "evaluate")
 graph.add_conditional_edges("evaluate", lambda s: END if all(s["evaluation"].values()) else "hold", [END, "hold"])
 graph.add_edge("hold", END)
 app = graph.compile()
+
+
+if __name__ == "__main__":
+    from payroll_runtime import start_runtime
+
+    start_runtime()  # Streamlit과 같은 로컬 DB에 연봉표와 벡터를 준비합니다.
+    print(PAYROLL_QUESTION)
+    # 콘솔 시연에 쓸 역할입니다. Streamlit에서는 서버가 로그인 세션에서 읽습니다.
+    for role, label in [("employee", "일반 직원"), ("hr", "인사팀")]:
+        result = app.invoke({"question": PAYROLL_QUESTION, "role": role})
+        print(f"\n[{label}]")
+        print("RRF 후보:", ", ".join(row["id"] for row in result["fused"]) or "없음")
+        ranked = result.get("ranked", [])
+        print("BGE 상위 후보:", ", ".join(row["id"] for row in ranked) or "근거 부족으로 생략")
+        print("답변:", result["answer"])
+        if result["citation"]:
+            print("근거:", result["citation"])

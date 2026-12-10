@@ -23,6 +23,10 @@ streamlit run 07_streamlit.py
 | 일반 직원 | `employee` | `employee-demo` |
 | 인사팀 | `hr` | `hr-demo` |
 
+## 콘솔에서 그래프 실행
+
+같은 폴더에서 `python 04_graph.py`를 실행하면 두 역할의 RRF 후보, BGE 순위, 답변을 터미널에서 확인할 수 있습니다.
+
 ## 코드에서 볼 부분
 
 서버 세션에서 역할 확인 → 문서 메타데이터로 검색 범위 분기 → 키워드·벡터 후보를 RRF로 통합 → 근거가 있으면 BGE로 재정렬 → 답변과 출처 또는 보류.
