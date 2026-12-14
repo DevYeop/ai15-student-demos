@@ -50,6 +50,8 @@ def rrf(*rankings):
 def retrieve(db, role, query, embed_query=embed, rerank_pairs=rerank):
     # 문서에는 passage:, 질문에는 query:. 둘 다 같은 E5 모델입니다.
     vector, = embed_query([f"query: {query}"])
+
+    # ⭐⭐⭐ 이 쿼리 부분을 교안으로 시각화 했으니 참고.
     rows = db.execute("""
         SELECT id, filename, location, body, vec_distance_cosine(vector, ?) AS distance
         FROM chunks WHERE audience = 'public' OR (audience = 'hr' AND ? = 'hr')

@@ -26,6 +26,7 @@ def split_text(text, size=400):
 
 
 def input_graph(db, embed, transcribe):
+    # ⭐⭐확장자 포맷을 통해 분류하고 있다~
     def route(state):
         kind = Path(state["filename"]).suffix.lower().lstrip(".")
         if kind not in DOCUMENTS | AUDIO:
