@@ -35,6 +35,7 @@ graph = StateGraph(State)
 graph.add_node("search", search)
 graph.add_node("draft", draft)
 graph.add_node("hold", hold)
+
 graph.add_edge(START, "search")
 graph.add_edge("search", "draft")
 graph.add_conditional_edges("draft", check, {"done": END, "hold": "hold"})

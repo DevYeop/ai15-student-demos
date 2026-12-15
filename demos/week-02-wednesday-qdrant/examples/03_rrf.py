@@ -8,7 +8,7 @@ def main():
     # 점수의 범위가 서로 달라 순위만 합칩니다.
     vector_rank = vector_ranking(rows)
     bm25_rank = [chunk_id for chunk_id, _ in bm25_scores(rows)]
-    candidates = fuse(bm25_rank, vector_rank)
+    candidates = fuse(bm25_rank, vector_rank) # RRF를 계산하는 핵심 함수 🦁
     bm25_position = {chunk_id: rank for rank, chunk_id in enumerate(bm25_rank, 1)}
     vector_position = {chunk_id: rank for rank, chunk_id in enumerate(vector_rank, 1)}
     print(QUESTION)

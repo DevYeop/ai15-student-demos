@@ -28,6 +28,7 @@ with sqlite3.connect(":memory:", uri=True) as db:
     )
 
     # 실제 서비스에서는 로그인한 사용자의 권한을 서버에서 가져옵니다.
+    # 이렇게 청크별로 권한정보를 넣음으로써 유저의 권한별에 해당 청크를 활용하거나 못하게 할수도 있다. ⭐⭐
     for role, user_level in [("공개 사용자", 0), ("강사", 1)]:
         rows = db.execute(
             "SELECT id, pages, access_level, vec_to_json(vector) FROM demo_chunks "

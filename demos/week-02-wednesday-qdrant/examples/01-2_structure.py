@@ -2,7 +2,6 @@
 
 from recycling import note_paragraphs, open_pdf, read_chunks, show_chunk_search
 
-
 def main():
     with open_pdf() as pdf:
         page = pdf.pages[6]

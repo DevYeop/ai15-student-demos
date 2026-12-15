@@ -2,7 +2,6 @@
 
 import streamlit as st
 
-
 st.title("가상환경 실습")
 with st.sidebar:
     st.header("실습 순서")

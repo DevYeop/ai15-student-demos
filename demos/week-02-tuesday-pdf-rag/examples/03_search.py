@@ -34,7 +34,9 @@ def search(question, k=TOP_K, *, page=None):
 if __name__ == "__main__":
     print(f"질문: {QUESTION}")
     matches = search(QUESTION, TOP_K, page=PAGE)
-    # 각 결과의 네 번째 값이 거리입니다. 작을수록 질문과 가깝습니다.
+    # 각 결과의 네 번째 값이 거리입니다. 작을수록 질문과 가깝습니다. ⭐⭐⭐
+    # 코사인 유사도는 방향의 같음을 기준으로 하지만.
+    # 코사인 거리(cosine distance)는 거리가 얼마나 가까운지를 기준으로 🦁🦁🦁
     accepted = [row for row in matches if row[3] <= MAX_DISTANCE]
     print(f"후보 {len(matches)}개 → 거리 {MAX_DISTANCE:.3f} 이하 {len(accepted)}개")
     for rank, (chunk_id, text, pages, distance) in enumerate(matches, start=1):

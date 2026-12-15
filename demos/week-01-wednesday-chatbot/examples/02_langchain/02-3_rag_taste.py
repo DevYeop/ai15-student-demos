@@ -12,7 +12,7 @@ documents = {
     "분실물": "분실물은 1층 안내 데스크에서 찾을 수 있습니다.",
 }
 
-
+# RAG를 흉내내기 위한 임시 예시 코드 🦁🦁🦁
 def find_context(question):
     # 이 예제에서는 질문에 있는 단어로 문장을 골라요.
     matches = []
@@ -43,4 +43,7 @@ model = ChatAnthropic(
 )
 # 모델에 질문을 보내기 전에 문장을 찾아 프롬프트에 넣어요.
 chain = RunnableLambda(find_context) | prompt | model | StrOutputParser()
+
+print(prompt)
+print("--------")
 print(chain.invoke(question))

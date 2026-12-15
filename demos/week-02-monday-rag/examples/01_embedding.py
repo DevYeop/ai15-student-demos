@@ -7,9 +7,9 @@ client = OpenAI(
     base_url="https://api.openai.com/v1",
     http_client=DefaultHttpxClient(trust_env=False, follow_redirects=False),
 )
-sentence = "환불하고 싶어요."
+sentence = "환불하고 싶어요.환불하고 싶어요.환불하고 싶어요.환불하고 싶어요.환불하고 싶어요." # 우리가 임베딩할 문서의 내용
 
-# 문장을 숫자 목록으로 바꾸면 문장끼리 의미를 비교할 수 있습니다.
+# 문장을 숫자 목록으로 바꾸면 문`장끼리 의미를 비교할 수 있습니다.
 result = client.embeddings.create(model="text-embedding-3-small", input=sentence)
 vector = result.data[0].embedding
 

@@ -40,6 +40,8 @@ def open_pdf():
     return pdfplumber.open(PDF)
 
 
+# 해당 PDF의 구조를 미리 파악하고 분할 규칙을 직접 작성한 것
+# 해당 PDF의 구조를 미리 파악하고 분할 규칙을 직접 작성한 것 ⭐⭐⭐
 def note_paragraphs(text):
     # 이 PDF의 비고는 새 줄의 번호로 문단을 구분합니다.
     _, title, body = text.partition("비고 ")

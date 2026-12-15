@@ -40,6 +40,6 @@ builder.add_edge("coding", END)
 
 # 5) 실행: 질문 2개
 graph = builder.compile()
-for question in ["파이썬으로 CSV 읽는 코드 보여줘", "가상환경은 왜 쓰나요?"]:
+for question in ["파이썬으로 CSV 읽는 코드 보여줘", "자바란 ?"]:
     result = graph.invoke({"question": question, "answer": ""})
     print(question, "→", result["answer"])

@@ -17,6 +17,7 @@ def show_result(label, hits):
 
 def change_access(client, document_id):
     # 문서 등급을 바꾸려면 같은 document_id를 가진 포인트의 복사본을 모두 갱신합니다.
+    # ⭐⭐⭐ 반정규화 되어있는 데이터 형태 때문에 일어나는 아쉬운 점
     document = models.FieldCondition(key="document_id", match=models.MatchValue(value=document_id))
     matching = models.Filter(must=[document])
     client.set_payload(COLLECTION, {"access_level": "instructor"}, points=matching, wait=True)
@@ -33,7 +34,7 @@ def main():
     count = client.count(COLLECTION, exact=True).count
     print(f"{COLLECTION} 컬렉션에 포인트 {count}개 저장")
     print(QUESTION)
-    hits = query_points(client, question, limit=3)
+    hits = query_points(client, question, limit=3) # top-k ⭐⭐⭐
     show_result("실제 PDF · payload가 있는 벡터 검색", hits)
 
     # 이 메모는 수업용 가상 데이터입니다. 실제 PDF 43개는 모두 public입니다.

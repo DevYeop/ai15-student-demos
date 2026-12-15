@@ -14,6 +14,7 @@ class State(TypedDict):
     count: int
 
 # 2) 노드: node_a 몸통만 LangChain 체인(prompt | model | parser)으로 바꿈
+# 전달받은 데이터를 기준으로, 클로드 ai한테 질문하기
 def node_a(state: State):
     prompt = ChatPromptTemplate.from_template("한 문장으로 짧게 답해 주세요: {question}")
     chain = prompt | ChatAnthropic(model="claude-haiku-4-5") | StrOutputParser()
@@ -24,9 +25,12 @@ def node_b(state: State):
 
 # 3) 그래프 연결: START → node_a → node_b → END
 builder = StateGraph(State)
+
 builder.add_node("node_a", node_a)
 builder.add_node("node_b", node_b)
+
 builder.add_edge(START, "node_a")
+
 builder.add_edge("node_a", "node_b")
 builder.add_edge("node_b", END)
 

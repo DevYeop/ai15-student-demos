@@ -52,7 +52,9 @@ graph.add_edge("search", "draft")
 graph.add_conditional_edges("draft", check, {"done": END, "hold": "hold"})
 graph.add_edge("hold", END)
 app = graph.compile()
-
+# 이물질이 섞이지 않게 모아 지자체 또는 민간
+# 재활용사업자가 마련한 수거장소,전용수거함
+# 등에 배출
 if __name__ == "__main__":
     for question in (sqlite_search.QUESTION, "우리 아파트 식용유 수거함은 몇 동 앞에 있어요?"):
         result = app.invoke({"question": question})
