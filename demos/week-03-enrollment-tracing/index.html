@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수강신청 중복 실습</title>
+<style>
+  body { margin: 0 auto; padding: clamp(16px, 5vw, 48px); max-width: 1050px; background: #10151c; color: #ebf2fa; font: 17px/1.6 system-ui, sans-serif; }
+  h1, h2, p { margin: 0 0 12px; }
+  .view { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 16px; }
+  section { background: #18212c; padding: 20px; border: 1px solid #39495a; border-radius: 12px; }
+  #rows { font-size: 2.8rem; font-weight: 700; color: #90dbf9; }
+  button { color: inherit; background: #233446; border: 1px solid #66829c; border-radius: 6px; padding: 7px 10px; font: inherit; margin: 0 0 9px; }
+  button { cursor: pointer; text-align: left; }
+  button:disabled { opacity: .6; cursor: wait; }
+  pre { margin: 0; min-height: 6lh; white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.65 ui-monospace, monospace; }
+  @media (max-width: 660px) { .view { grid-template-columns: 1fr; } }
+</style>
+<main>
+  <h1>수강신청 중복 실험</h1>
+  <p id="mode">서버 상태 확인 중</p>
+  <div class="view">
+    <section aria-label="수강신청">
+      <h2>Python 입문</h2>
+      <p>가상 교육생 · student-1</p>
+      <p>저장된 신청 <span id="rows">–</span>건</p>
+      <button type="button" id="single">신청 한 번</button>
+      <button type="button" id="pair">같은 신청 두 건 보내기</button>
+    </section>
+    <section aria-labelledby="trace-title">
+      <h2 id="trace-title">요청 타임라인</h2>
+      <p id="summary" role="status">신청하면 요청별 조회·저장·응답이 표시됩니다.</p>
+      <pre id="trace"></pre>
+    </section>
+  </div>
+</main>
+<script>
+  const summary = document.querySelector('#summary');
+  const trace = document.querySelector('#trace');
+  const buttons = document.querySelectorAll('button');
+
+  async function refresh() {
+    const state = await fetch('/state').then(response => response.json());
+    document.querySelector('#mode').textContent = state.mode === 'before' ? '수정 전 · 조회한 값으로 신청 판단' : '수정 후 · DB에서 중복 제한';
+    document.querySelector('#rows').textContent = state.rows;
+  }
+
+  async function enroll(count) {
+    buttons.forEach(button => button.disabled = true);
+    try {
+      const send = () => fetch('/enroll', { method: 'POST' }).then(async response => {
+        if (response.status !== 201 && response.status !== 409) throw Error('수강신청 요청 실패');
+        return response.json();
+      });
+      const results = await Promise.all(Array.from({ length: count }, send));
+      const accepted = results.filter(result => result.status === 201).length;
+      summary.textContent = `${count}건 중 생성 ${accepted}건 · 중복 ${count - accepted}건`;
+      trace.textContent = results.flatMap(result => result.steps).sort((a, b) => a.at_ms - b.at_ms)
+        .map(({ at_ms, request_id, event, ...detail }) => `${at_ms.toFixed(3)} ms  ${request_id}  ${event}  ${JSON.stringify(detail)}`).join('\n');
+      await refresh();
+    } catch {
+      summary.textContent = '요청을 처리하지 못했습니다. 터미널에서 서버를 확인하세요.';
+      trace.textContent = '';
+    } finally {
+      buttons.forEach(button => button.disabled = false);
+    }
+  }
+
+  document.querySelector('#single').addEventListener('click', () => enroll(1));
+  document.querySelector('#pair').addEventListener('click', () => enroll(2));
+  refresh().catch(() => summary.textContent = '서버에 연결할 수 없습니다.');
+</script>
+</html>
