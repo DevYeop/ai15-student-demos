@@ -35,3 +35,17 @@ cp -n .env.example .env
 > 아래 수업 안내문에서 답을 확인할 수 있는 질문 2개와 확인할 수 없는 질문 2개를 만들어줘. 각 질문에 기대 답변과 근거 문장을 붙여 표로 정리해줘. 안내문에 없는 사실은 ‘확인 불가’로 표시해줘.
 
 교육생이 만든 질문을 원문과 대조한 뒤 `CASES`에 옮겨 같은 코드로 다시 실행합니다. Duet에서 만든 초안을 검토한 뒤 실습에 쓸 문제로 확정합니다.
+
+## SDK 기능별 예제
+
+아래 명령은 `.env`의 API 키를 사용합니다. 가상환경을 활성화했거나 `python` 자리에 가상환경 Python 경로를 넣었다면 필요한 기능만 실행하세요.
+
+| 실행 | 확인할 것 |
+| --- | --- |
+| `python sdk_features.py stream` | 답변이 들어오는 부분부터 출력 |
+| `python sdk_features.py json` | 안내문에서 준비물만 `items` 배열로 추출 |
+| `python sdk_features.py tool` | Claude가 일정 조회를 요청하고 Python이 예시 일정을 반환 |
+| `python sdk_features.py image notice.png` | 지정한 공지 이미지에서 준비물을 읽어 답변 |
+| `python sdk_features.py tokens` | 답변 생성 전에 안내문의 입력 토큰 수 확인 |
+
+이미지 실습은 같이 들어 있는 가상 공지 `notice.png`나 직접 만든 PNG·JPEG를 사용합니다. `tool`은 함수 요청과 최종 답변을 위해 API를 두 번 호출합니다. 다른 예제는 기능별로 한 번 요청합니다.
