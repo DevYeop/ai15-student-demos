@@ -6,6 +6,12 @@
 git clone https://github.com/DevYeop/ai15-student-demos.git
 ```
 
+## AWS Activate 크레딧 신청 실습
+
+이 저장소를 연 뒤 Codex에 `$aws-activate로 가상 신청을 연습해줘.`라고 입력하세요. Claude Code에서는 `/aws-activate 가상 신청을 연습해줘.`를 실행하세요. 가상 신청은 AWS 계정 없이 연습할 수 있습니다.
+
+다른 프로젝트에서 쓰려면 [SKILL.md](.agents/skills/aws-activate/SKILL.md)를 내려받아 파일에 적힌 경로에 넣으세요.
+
 ## 수요일 가상환경 챗봇
 
 VS Code의 **파일 → 폴더 열기**에서 내려받은 `ai15-student-demos`를 여세요. Claude Code 채팅에 “수요일 챗봇 실습 환경과 VS Code Python 실행 메뉴를 설정하고, 04번을 API 키 없이 샘플로 실행해 줘”라고 요청하거나 `/setup-wednesday-chatbot-env`를 입력하세요. 저장소 루트와 `demos/week-01-wednesday-chatbot` 어느 쪽에서 열어도 됩니다.
