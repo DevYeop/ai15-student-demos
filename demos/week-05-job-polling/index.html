@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>202 접수와 폴링</title>
+<h1>시안 생성 · 202 접수와 폴링</h1>
+<button id="start">생성 요청</button>
+<label><input type="checkbox" id="fail">실패 예시</label>
+<p id="status" role="status"></p>
+<script>
+const start = document.querySelector("#start");
+const fail = document.querySelector("#fail");
+const output = document.querySelector("#status");
+
+start.onclick = async () => {
+    start.disabled = true;
+    output.textContent = "요청 중";
+    try {
+        const accepted = await fetch(`/jobs?fail=${fail.checked}`, { method: "POST" });
+        if (accepted.status !== 202) throw new Error();
+        const { jobId } = await accepted.json();
+        output.textContent = "202 접수 · 생성 중";
+
+        while (true) {
+            // 이전 조회가 끝난 뒤 2초를 기다립니다.
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            const response = await fetch(`/jobs/${jobId}`, { cache: "no-store" });
+            if (!response.ok) throw new Error();
+            const job = await response.json();
+            if (job.status === "completed" || job.status === "failed") {
+                output.textContent = job.result;
+                break;
+            }
+        }
+    } catch {
+        output.textContent = "서버 요청에 실패했습니다.";
+    } finally {
+        start.disabled = false;
+    }
+};
+</script>
+</html>
