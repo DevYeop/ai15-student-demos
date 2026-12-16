@@ -39,4 +39,14 @@ docker stop ai15-lock-db
 
 `pg_isready`가 접속 가능 상태를 표시한 뒤 Python 명령을 실행합니다. 두 연결 중 A가 101번에 쓰고, B가 102번 또는 101번에 씁니다. A는 B가 먼저 끝나면 바로 커밋하고, B가 기다리면 약 2초 뒤 커밋합니다. 두 DB에서 **B가 A 커밋 전에 끝났는지** 비교하세요.
 
+## 3. 같은 요청의 중복 과금 막기
+
+```sh
+python idempotency.py
+```
+
+같은 키를 넣은 요청 두 건을 별도 SQLite 연결로 보냅니다. 수정 전에는 작업과 가상 과금 기록이 2건씩 생깁니다. 수정 후에는 `UNIQUE(request_key)`와 `ON CONFLICT … DO NOTHING`으로 작업과 과금 기록이 1건씩만 생기고, 두 응답은 같은 작업 ID를 반환합니다. 새 키로 보낸 요청은 새 작업을 만듭니다.
+
+과금은 SQLite 테이블에 기록하는 모의 동작입니다. 실제 결제를 연결할 때는 결제 서비스에 같은 멱등성 키를 전달하는 방식도 함께 확인합니다. [Stripe · 멱등 요청](https://docs.stripe.com/api/idempotent_requests)
+
 [12/16 수업 교안](https://ai15-week2-monday-lesson.vercel.app/week3-api-db-waits/)
