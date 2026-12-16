@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시안 생성 · API 실패 실습</title>
+<style>
+body { max-width: 54rem; margin: 3rem auto; padding: 0 1rem; font: 1rem/1.6 system-ui; }
+fieldset { display: flex; flex-wrap: wrap; gap: 1rem; }
+pre { background: #eef1f5; padding: 1rem; overflow: auto; }
+</style>
+<h1>시안 생성 · API 실패 실습</h1>
+<form>
+  <fieldset>
+    <legend>가짜 API 응답</legend>
+    <label><input type="radio" name="case" value="normal" checked> 정상</label>
+    <label><input type="radio" name="case" value="slow"> 느린 응답</label>
+    <label><input type="radio" name="case" value="flaky"> 첫 호출만 503</label>
+    <label><input type="checkbox" name="improved"> 5초 제한과 1회 재시도 적용</label>
+    <button>생성 요청</button>
+  </fieldset>
+</form>
+<p id="status" role="status"></p>
+<pre id="log" hidden></pre>
+<script>
+const form = document.querySelector("form");
+const controls = form.querySelector("fieldset");
+const output = document.querySelector("#status");
+const log = document.querySelector("#log");
+const labels = {completed: "시안 완성", timeout: "AI 응답 시간 초과", failed: "시안 생성 실패"};
+
+form.onsubmit = async event => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const query = new URLSearchParams({case: data.get("case"), improved: data.has("improved")});
+    controls.disabled = true;
+    log.hidden = true;
+    output.textContent = "요청 중";
+    const started = performance.now();
+    try {
+        const accepted = await fetch(`/jobs?${query}`, {method: "POST"});
+        if (accepted.status !== 202) throw new Error();
+        const {jobId} = await accepted.json();
+        output.textContent = "202 접수 · 생성 중";
+        while (true) {
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            const response = await fetch(`/jobs/${jobId}`, {cache: "no-store"});
+            if (!response.ok) throw new Error();
+            const job = await response.json();
+            if (job.status === "running") continue;
+            const visibleSeconds = ((performance.now() - started) / 1000).toFixed(2);
+            output.textContent = `${labels[job.status]} · 화면 ${visibleSeconds}초 · 워커 ${job.workerSeconds}초 · 호출 ${job.calls}회`;
+            log.textContent = JSON.stringify(job.trace, null, 2);
+            log.hidden = false;
+            break;
+        }
+    } catch {
+        output.textContent = "서버 요청에 실패했습니다.";
+    } finally {
+        controls.disabled = false;
+    }
+};
+</script>
+</html>
