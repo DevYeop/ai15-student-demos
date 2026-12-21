@@ -38,7 +38,7 @@ python3 -m venv .venv
 
 [FastAPI 첫 단계](https://fastapi.tiangolo.com/tutorial/first-steps/) · [Vercel FastAPI 가이드](https://vercel.com/docs/frameworks/backend/fastapi)
 
-## 추가 실습 · 피카츄 도감 조회·등록·수정·삭제
+## 추가 실습 · 포켓몬 도감 조회·등록·수정·삭제
 
 같은 가상환경에서 `python -m uvicorn pokedex:app --port 8001`을 실행하고 [로컬 API 문서](http://127.0.0.1:8001/docs)를 엽니다. 가상환경을 활성화하지 않았다면 위 설치 절의 가상환경 Python 경로를 사용하세요.
 

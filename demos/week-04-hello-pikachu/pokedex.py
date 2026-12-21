@@ -3,7 +3,7 @@ from itertools import count
 from fastapi import FastAPI, HTTPException, Response
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="피카츄 도감")
+app = FastAPI(title="포켓몬 도감")
 pokedex = [{"id": 1, "name": "피카츄"}]
 pokemon_ids = count(2)
 
