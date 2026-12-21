@@ -38,14 +38,17 @@ python3 -m venv .venv
 
 [FastAPI 첫 단계](https://fastapi.tiangolo.com/tutorial/first-steps/) · [Vercel FastAPI 가이드](https://vercel.com/docs/frameworks/backend/fastapi)
 
-## 추가 실습 · 피카츄 도감에 꼬부기 등록
+## 추가 실습 · 피카츄 도감 조회·등록·수정·삭제
 
 같은 가상환경에서 `python -m uvicorn pokedex:app --port 8001`을 실행하고 [로컬 API 문서](http://127.0.0.1:8001/docs)를 엽니다. 가상환경을 활성화하지 않았다면 위 설치 절의 가상환경 Python 경로를 사용하세요.
 
 1. `GET /pokemon`을 실행합니다. **200**과 피카츄가 표시됩니다.
 2. `POST /pokemon`에 `{"name":"꼬부기"}`를 보냅니다. **201**과 새 항목이 표시됩니다.
 3. `GET /pokemon`을 다시 실행해 두 항목을 확인합니다.
-4. POST 본문에 `{}`를 보내면 이름이 빠져 **422**입니다. 없는 주소 `/pokemons`를 열면 **404**입니다.
+4. `PUT /pokemon/{pokemon_id}`에서 ID를 `1`로 지정하고 `{"name":"라이추"}`를 보냅니다. **200**과 수정된 항목이 표시됩니다.
+5. `GET /pokemon?name=라이추`를 호출합니다. 쿼리 문자열 `name=라이추`를 읽어 라이추만 반환합니다. 이름을 빼면 전체 목록이 나옵니다.
+6. `DELETE /pokemon/{pokemon_id}`에 꼬부기의 ID를 넣습니다. **204**는 삭제가 끝났고 응답 본문이 없다는 뜻입니다. GET으로 다시 읽으면 꼬부기가 목록에서 사라집니다.
+7. POST 본문에 `{}`를 보내면 이름이 빠져 **422**입니다. 없는 주소 `/pokemons`를 열면 **404**입니다.
 
 도감은 실행 중인 로컬 서버의 메모리에 저장됩니다. 서버를 재시작하면 피카츄만 남습니다. 각 교육생이 자기 PC에서 등록해 보세요.
 

@@ -1,9 +1,8 @@
-sequenceDiagram
-    participant F as 프론트 · 브라우저
-    participant A as 백엔드 · FastAPI
-    participant D as 저장소 · 도감 목록
-    F->>A: ① GET /pokemon
-    A->>D: ② 도감 목록을 읽음
-    D-->>A: ③ [{"id":1,"name":"피카츄"}]
-    A-->>F: ④ 200 OK · JSON 응답
-    Note over F: ⑤ name 값을 꺼내 피카츄 카드 표시
+flowchart LR
+    F["프론트 · 브라우저<br/>피카츄 카드를 그림"]
+    A["백엔드 · API 서버<br/>요청을 받아 처리"]
+    D[("저장소<br/>1번 · 피카츄")]
+    F -->|"① GET /pokemon"| A
+    A -->|"② 목록을 읽음"| D
+    D -.->|"③ 피카츄 데이터"| A
+    A -.->|"④ 200 OK · JSON"| F
