@@ -1,12 +1,5 @@
-sequenceDiagram
-    participant B as 브라우저의 /docs
-    participant A as FastAPI
-    participant D as 메모리 도감
-    B->>A: GET /pokemon
-    A->>D: 목록 읽기
-    A-->>B: 200 · 피카츄
-    B->>A: POST /pokemon · {"name":"꼬부기"}
-    A->>D: 꼬부기 등록
-    A-->>B: 201 · 새 항목
-    B->>A: GET /pokemon
-    A-->>B: 200 · 피카츄와 꼬부기
+flowchart LR
+    A["GET /pokemon<br/>SQLite SELECT<br/>기본 4마리 조회"]
+    B["POST /pokemon<br/>SQLite INSERT<br/>이상해씨 등록 · 201"]
+    C["GET /pokemon<br/>SQLite SELECT<br/>등록 후 5마리"]
+    A --> B --> C
