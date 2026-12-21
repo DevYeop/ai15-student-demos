@@ -37,3 +37,16 @@ python3 -m venv .venv
 `localhost`는 주소를 연 기기 자신을 뜻합니다. 휴대폰에서는 내 컴퓨터의 로컬 주소 대신 배포 URL을 엽니다.
 
 [FastAPI 첫 단계](https://fastapi.tiangolo.com/tutorial/first-steps/) · [Vercel FastAPI 가이드](https://vercel.com/docs/frameworks/backend/fastapi)
+
+## 추가 실습 · 피카츄 도감에 꼬부기 등록
+
+같은 가상환경에서 `python -m uvicorn pokedex:app --port 8001`을 실행하고 [로컬 API 문서](http://127.0.0.1:8001/docs)를 엽니다. 가상환경을 활성화하지 않았다면 위 설치 절의 가상환경 Python 경로를 사용하세요.
+
+1. `GET /pokemon`을 실행합니다. **200**과 피카츄가 표시됩니다.
+2. `POST /pokemon`에 `{"name":"꼬부기"}`를 보냅니다. **201**과 새 항목이 표시됩니다.
+3. `GET /pokemon`을 다시 실행해 두 항목을 확인합니다.
+4. POST 본문에 `{}`를 보내면 이름이 빠져 **422**입니다. 없는 주소 `/pokemons`를 열면 **404**입니다.
+
+도감은 실행 중인 로컬 서버의 메모리에 저장됩니다. 서버를 재시작하면 피카츄만 남습니다. 각 교육생이 자기 PC에서 등록해 보세요.
+
+[HTTP Cats 200](https://http.cat/200) · [201](https://http.cat/201) · [404](https://http.cat/404) · [422](https://http.cat/422)
