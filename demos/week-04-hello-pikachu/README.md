@@ -1,6 +1,6 @@
 # 헬로 피카츄 · FastAPI 첫 서버
 
-Python 3.11 이상을 사용합니다. API 키나 DB 없이 실행할 수 있습니다.
+Python 3.11 이상을 사용합니다. API 키나 별도 DB 서버 없이 실행할 수 있습니다.
 
 ## Windows PowerShell
 
@@ -50,6 +50,6 @@ python3 -m venv .venv
 6. `DELETE /pokemon/{pokemon_id}`에 꼬부기 중 지울 항목의 ID를 넣습니다. **204**는 삭제가 끝났고 응답 본문이 없다는 뜻입니다. GET으로 다시 읽으면 그 ID의 항목이 목록에서 사라집니다.
 7. POST 본문에 `{}`를 보내면 이름이 빠져 **422**입니다. 없는 주소 `/pokemons`를 열면 **404**입니다.
 
-도감은 실행 중인 로컬 서버의 메모리에 저장됩니다. 서버를 재시작하면 기본 포켓몬 네 마리로 돌아갑니다. 각 교육생이 자기 PC에서 등록해 보세요.
+도감은 pokedex.py 옆의 SQLite 파일 `pokedex.db`에 저장됩니다. 처음 실행하면 기본 포켓몬 네 마리를 넣습니다. 서버를 재시작해도 등록·수정·삭제 결과가 남습니다. JSON은 API 요청과 응답에 사용하는 형식입니다.
 
 [HTTP Cats 200](https://http.cat/200) · [201](https://http.cat/201) · [404](https://http.cat/404) · [422](https://http.cat/422)
