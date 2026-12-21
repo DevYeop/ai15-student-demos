@@ -4,8 +4,13 @@ from fastapi import FastAPI, HTTPException, Response
 from pydantic import BaseModel, Field
 
 app = FastAPI(title="포켓몬 도감")
-pokedex = [{"id": 1, "name": "피카츄"}]
-pokemon_ids = count(2)
+pokedex = [
+    {"id": 1, "name": "피카츄"},
+    {"id": 2, "name": "꼬부기"},
+    {"id": 3, "name": "라이추"},
+    {"id": 4, "name": "파이리"},
+]
+pokemon_ids = count(5)
 
 
 class Pokemon(BaseModel):
