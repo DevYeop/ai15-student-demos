@@ -1,0 +1,39 @@
+# 헬로 피카츄 · FastAPI 첫 서버
+
+Python 3.11 이상을 사용합니다. API 키나 DB 없이 실행할 수 있습니다.
+
+## Windows PowerShell
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn main:app --reload
+```
+
+## macOS
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m uvicorn main:app --reload
+```
+
+## 브라우저에서 확인
+
+| 주소 | 기대 결과 |
+| --- | --- |
+| [127.0.0.1:8000/](http://127.0.0.1:8000/) | `{"message":"헬로 월드!"}` |
+| [127.0.0.1:8000/hello/피카츄](http://127.0.0.1:8000/hello/피카츄) | `{"message":"헬로 피카츄!"}` |
+| [127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) | `GET /hello/{name}`에서 **Try it out → 이름 입력 → Execute** |
+| [127.0.0.1:8000/health](http://127.0.0.1:8000/health) | `{"status":"ok"}` |
+
+## Vercel에 배포
+
+1. `main.py`와 `requirements.txt`가 있는 폴더를 GitHub 저장소에 올립니다.
+2. Vercel에서 GitHub 저장소를 가져옵니다. 모노레포라면 Root Directory를 `demos/week-04-hello-pikachu`로 지정합니다. FastAPI 프레임워크로 배포합니다.
+3. 배포 주소 뒤에 `/health`와 `/hello/피카츄`를 붙여 확인합니다. 다른 기기에서도 같은 공개 주소에 접속해 봅니다.
+4. `main.py`의 인사말을 바꿔 push한 뒤, 배포가 준비되면 공개 주소에서 변경을 확인합니다.
+
+`localhost`는 주소를 연 기기 자신을 뜻합니다. 휴대폰에서는 내 컴퓨터의 로컬 주소 대신 배포 URL을 엽니다.
+
+[FastAPI 첫 단계](https://fastapi.tiangolo.com/tutorial/first-steps/) · [Vercel FastAPI 가이드](https://vercel.com/docs/frameworks/backend/fastapi)
